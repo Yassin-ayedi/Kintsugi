@@ -1,0 +1,49 @@
+{
+ "run": "egnn-v1_seed2",
+ "step": 18000,
+ "regions": 420,
+ "hidden_residues": 3360,
+ "checks": {
+  "scores reproduced": [
+   true,
+   3.814697265625e-06
+  ],
+  "hidden truth scrambled": [
+   true,
+   0.0
+  ],
+  "rotation and shift": [
+   true,
+   3.9805037602036464e-05
+  ]
+ },
+ "contacts": {
+  "truth": {
+   "regions": 28,
+   "any": 31,
+   "2 apart": 0,
+   "3+ apart": 31,
+   "with hidden": 0,
+   "with known": 31,
+   "3+ & known": 31
+  },
+  "straight line": {
+   "regions": 375,
+   "any": 2785,
+   "2 apart": 2387,
+   "3+ apart": 1821,
+   "with hidden": 2328,
+   "with known": 1979,
+   "3+ & known": 1470
+  },
+  "model": {
+   "regions": 240,
+   "any": 1087,
+   "2 apart": 785,
+   "3+ apart": 542,
+   "with hidden": 779,
+   "with known": 424,
+   "3+ & known": 344
+  }
+ }
+}

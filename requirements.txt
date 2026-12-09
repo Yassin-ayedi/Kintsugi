@@ -1,0 +1,6 @@
+numpy>=2.0
+torch>=2.3
+biopython>=1.80
+neo4j>=5.20
+matplotlib>=3.8
+certifi

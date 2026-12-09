@@ -1,0 +1,101 @@
+entry,kept,reasons,resolution,expected,observed,missing_inside,missing_ends,breaks,nonstandard,mse_converted
+11CG,False,missing residues inside,1.15,146,139,3,4,0,,0
+1CVZ,True,,1.70,212,212,0,0,0,,0
+1DLW,True,,1.54,116,116,0,0,0,,0
+1I1N,True,,1.50,226,224,0,2,0,,0
+1J74,True,,1.9,145,139,0,6,0,,0
+1JG4,True,,1.5,235,215,0,20,0,,0
+1P4P,True,,2.00,145,140,0,5,0,,0
+1P9Q,False,missing residues inside,2.00,256,230,3,23,0,,0
+1R0U,False,missing residues inside,1.75,148,142,4,2,0,,0
+1S2W,False,missing residues inside,1.69,295,258,17,20,0,,0
+1TUV,True,,1.70,114,103,0,11,0,,0
+1TVQ,True,,2.00,125,125,0,0,0,,0
+1UCA,True,,1.48,190,190,0,0,0,,0
+1VKU,True,,2.00,100,85,0,15,0,,3
+1W66,True,,1.08,232,218,0,14,0,,0
+1WC2,True,,1.20,181,180,0,1,0,,0
+1WNA,True,,1.58,131,127,0,4,0,,4
+1WVH,False,missing residues inside,1.5,134,132,1,1,0,,0
+1XTP,False,missing residues inside,1.94,254,246,8,0,0,,7
+1YBZ,True,,1.820,91,76,0,15,0,,0
+28IM,True,,1.13,142,138,0,4,0,,0
+2B7U,False,missing residues inside,1.60,257,251,3,3,0,,0
+2BOG,False,missing residues inside,1.04,286,280,6,0,0,,0
+2D58,True,,1.90,107,107,0,0,0,,0
+2FB6,True,,1.46,117,116,0,1,0,,5
+2HL8,False,missing residues inside; nonstandard residue,2.000,221,219,2,0,0,CSD,0
+2HPR,False,nonstandard residue,2.0,87,87,0,0,0,CSO,0
+2I6M,True,,1.9,161,161,0,0,0,,0
+2JAY,False,missing residues inside,1.99,291,193,24,74,0,,0
+2NUH,True,,1.390,118,104,0,14,0,,0
+2YXB,True,,1.80,161,139,0,22,0,,5
+2ZTX,True,,1.720,183,180,0,3,0,,0
+3A1W,False,missing residues inside,1.9001,168,159,4,5,0,,0
+3ADG,True,,1.70,73,72,0,1,0,,0
+3AKB,True,,1.50,166,166,0,0,0,,0
+3DOU,False,missing residues inside,1.45,191,175,6,10,0,,5
+3DXY,True,,1.50,218,207,0,11,0,,0
+3GBW,True,,1.320,164,161,0,3,0,,2
+3H8Z,False,missing residues inside,1.920,128,112,11,5,0,,2
+3HVW,True,,1.700,176,159,0,17,0,,1
+3I47,True,,1.580,268,259,0,9,0,,0
+3M3M,True,,1.75,210,201,0,9,0,,4
+3N5A,True,,1.441,138,138,0,0,0,,0
+3O6P,True,,1.6500,229,227,0,2,0,,6
+3OIH,True,,1.87,272,272,0,0,0,,0
+3OOS,True,,1.65,278,278,0,0,0,,5
+3QLE,False,missing residues inside,1.831,204,182,4,18,0,,0
+3SU2,True,,1.496,203,198,0,5,0,,0
+3T92,True,,1.50,121,113,0,8,0,,0
+3TBN,True,,1.1500,87,87,0,0,0,,0
+3ZJ0,True,,1.80,206,202,0,4,0,,0
+4ALZ,True,,1.40,198,194,0,4,0,,0
+4AQO,True,,0.99,92,86,0,6,0,,0
+4D3X,False,nonstandard residue,1.848,284,261,0,23,0,CSO SNN,0
+4F25,True,,1.90,115,81,0,34,0,,0
+4G54,False,missing residues inside,1.55,258,222,5,31,0,,0
+4GFX,True,,1.60,151,151,0,0,0,,0
+4JMP,False,missing residues inside,1.300,269,226,9,34,0,,0
+4KEE,False,missing residues inside,1.448,143,132,7,4,0,,0
+4MGS,True,,1.80,150,141,0,9,0,,0
+4OD6,True,,1.199,90,82,0,8,0,,0
+4OX3,True,,2.00,219,214,0,5,0,,0
+4PQ8,True,,1.833,271,241,0,30,0,,0
+4QT2,True,,1.4400,131,122,0,9,0,,0
+4R0J,False,missing residues inside,1.715,253,194,19,40,0,,3
+4U3V,False,missing residues inside,1.73,290,242,15,33,0,,0
+4W6T,False,missing residues inside,1.604,229,226,1,2,0,,0
+4WBR,True,,1.4000,157,157,0,0,0,,0
+4WTP,True,,1.30,298,266,0,32,0,,0
+5E7H,True,,1.57,260,260,0,0,0,,0
+5FV5,True,,1.40,183,177,0,6,0,,0
+5GO5,False,missing residues inside; nonstandard residue,1.65,201,152,4,45,0,CME,0
+5VML,True,,1.7000,269,245,0,24,0,,0
+5VNY,True,,1.101,66,65,0,1,0,,1
+5YED,False,missing residues inside,1.60,136,130,4,2,0,,0
+6BLE,False,missing residues inside,1.90,291,265,25,1,0,,0
+6EKB,True,,1.9000,81,62,0,19,0,,0
+6L5T,False,missing residues inside,1.72,293,234,5,54,0,,0
+6LJC,True,,1.85,212,208,0,4,0,,0
+6SE1,True,,1.080,261,261,0,0,0,,0
+6WES,True,,1.36,158,158,0,0,0,,0
+6XX3,False,missing residues inside,1.3600,61,54,5,2,0,,0
+6ZTU,True,,1.6900,232,230,0,2,0,,0
+7B2A,True,,1.91,167,162,0,5,0,,0
+7QRW,True,,1.7000,281,276,0,5,0,,0
+7TBR,True,,1.10,145,142,0,3,0,,0
+7TCL,False,missing residues inside,1.9700,281,259,19,3,0,,0
+7TFQ,True,,1.75,292,284,0,8,0,,8
+8A8S,True,,1.659,96,96,0,0,0,,0
+8AFO,False,missing residues inside,1.99,216,199,8,9,0,,0
+8CDS,True,,1.53,127,126,0,1,0,,0
+8G53,True,,1.03,218,184,0,34,0,,0
+8GQQ,True,,1.0690,99,99,0,0,0,,0
+8TK3,False,nonstandard residue,2.00,183,179,0,4,0,CSD,0
+8WRA,False,missing residues inside,1.450,285,247,28,10,0,,0
+9B86,True,,1.60,293,261,0,32,0,,0
+9KYA,False,missing residues inside,1.89,190,174,16,0,0,,0
+9L1R,True,,1.50,293,269,0,24,0,,0
+9N8R,True,,1.62,283,278,0,5,0,,0
+9UP9,True,,2.00,113,106,0,7,0,,0

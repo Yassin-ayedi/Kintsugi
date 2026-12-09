@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein Gap Workbench</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="titlebar">
+  <span class="app">Protein Gap Workbench</span>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#explorer">Explorer</a>
+    <a href="#data">Data</a>
+    <a href="#results">Results</a>
+    <a href="#database">Database</a>
+    <a href="#training">Training</a>
+  </nav>
+  <span class="grow"></span>
+  <span class="scope">Results: validation only, preliminary · Test set locked</span>
+</header>
+
+<div class="view page" id="view-overview" hidden></div>
+
+<div class="view" id="view-explorer" hidden>
+  <div class="locus">
+    <label>Structure <select id="xProtein"></select></label>
+    <span class="group">Window <output id="xWindow" class="mono">–</output>
+      <button type="button" id="xPanLeft" aria-label="Move the window left">◀</button>
+      <button type="button" id="xPanRight" aria-label="Move the window right">▶</button>
+      <button type="button" id="xZoomOut" aria-label="Zoom out">−</button>
+      <button type="button" id="xZoomIn" aria-label="Zoom in">+</button>
+    </span>
+    <span class="chip" id="xRange">Hidden</span>
+    <label>Length <select id="xLength"></select></label>
+    <label>Model seed <select id="xSeed"></select></label>
+    <span class="about" id="xAbout"></span>
+  </div>
+  <div class="page browser">
+    <div class="top-row">
+      <section class="figure">
+        <div class="viewport tall"><canvas id="xMol" aria-label="3D view of the hidden region"></canvas></div>
+        <div class="toolbar checks">
+          <label><input type="checkbox" id="xTruth" checked><i class="dot truth"></i>true position</label>
+          <label><input type="checkbox" id="xModel" checked><i class="dot model"></i>model</label>
+          <label><input type="checkbox" id="xLine" checked><i class="dot line"></i>straight line</label>
+          <label><input type="checkbox" id="xRepair" checked><i class="dot repair"></i>geometry repair</label>
+          <label>View <select id="xView"><option value="region">hidden region</option><option value="chain">whole chain</option></select></label>
+          <span class="hint">drag to rotate · scroll to zoom · double-click to reset</span>
+        </div>
+      </section>
+      <aside class="side">
+        <div class="scroll"><table class="data sheet-table" id="xScores"></table></div>
+        <div class="scroll"><table class="data sheet-table" id="xValidation"></table></div>
+        <p class="explain" id="xNote"></p>
+        <div id="xWarnings"></div>
+      </aside>
+    </div>
+    <section class="tracks">
+      <div class="trackhead"><span>Click or drag on the tracks to choose the hidden stretch; drag the orange band to move it.</span><span id="xReadout" aria-live="polite">Loading…</span></div>
+      <svg id="xTracks" tabindex="0" role="group" aria-label="Tracks along the sequence. Left and right arrows move the hidden stretch."></svg>
+    </section>
+  </div>
+</div>
+
+<div class="view page" id="view-data" hidden></div>
+<div class="view page" id="view-results" hidden></div>
+<div class="view page" id="view-database" hidden></div>
+
+<div class="view" id="view-training" hidden>
+  <div class="subbar">
+    <label class="field">Run <select id="runSelect"></select></label>
+    <span id="lamp" class="lamp" data-state="none"><i></i><b>NO DATA</b></span>
+    <span class="progress"><span class="track"><span id="fill"></span></span><span id="progressText"></span></span>
+    <span class="grow"></span>
+    <span id="updated">waiting for data</span>
+  </div>
+  <main class="training">
+    <div class="column">
+      <section class="panel"><h2>Run</h2><table class="kv" id="runInfo"></table></section>
+      <section class="panel"><h2>Method</h2><table class="kv" id="method"></table></section>
+    </div>
+    <div class="column">
+      <section class="panel">
+        <h2>Validation RMSD, hidden residues <span class="unit">Å, lower is better</span></h2>
+        <div class="legend"><span><i class="key model"></i>model</span><span><i class="key line dashed"></i>straight line (baseline)</span><span><i class="ring"></i>best checkpoint</span></div>
+        <div class="multiples">
+          <figure><figcaption>4 residues hidden</figcaption><div class="chart" id="val4"></div></figure>
+          <figure><figcaption>8 residues hidden</figcaption><div class="chart" id="val8"></div></figure>
+          <figure><figcaption>12 residues hidden</figcaption><div class="chart" id="val12"></div></figure>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Result at best checkpoint <span class="unit" id="bestStep"></span></h2>
+        <div class="scroll"><table class="data" id="result"></table></div>
+      </section>
+      <section class="panel">
+        <h2>Samples <span class="unit">model RMSD in Å, with change against the straight line</span></h2>
+        <div class="scroll"><table class="data" id="samples"></table></div>
+      </section>
+      <section class="panel">
+        <h2>Training loss <span class="unit">Å², mean since the previous evaluation</span></h2>
+        <div class="chart short" id="loss"></div>
+      </section>
+    </div>
+    <div class="column wide">
+      <section class="panel">
+        <h2>Structure <span class="unit">Cα trace, three fixed validation regions</span></h2>
+        <div class="toolbar">
+          <div class="seg" id="gapTabs"></div>
+          <div class="seg" id="viewTabs"><button type="button" data-view="region" class="on">Region</button><button type="button" data-view="chain">Whole chain</button></div>
+        </div>
+        <div class="toolbar checks">
+          <label><input type="checkbox" id="showTruth" checked><i class="dot truth"></i>true position</label>
+          <label><input type="checkbox" id="showModel" checked><i class="dot model"></i>model</label>
+          <label><input type="checkbox" id="showLine" checked><i class="dot line"></i>straight line</label>
+        </div>
+        <div class="viewport"><canvas id="mol" aria-label="3D view of a validation region"></canvas></div>
+        <div class="readout" id="readout"></div>
+        <div class="sequence" id="sequence"></div>
+        <div class="sskey"><span><i class="H"></i>helix</span><span><i class="E"></i>strand</span><span><i class="L"></i>other</span><span><i class="hid"></i>hidden</span></div>
+      </section>
+      <section class="panel">
+        <h2>Error per hidden residue <span class="unit">Å from the true position</span></h2>
+        <div class="chart short" id="residues"></div>
+      </section>
+    </div>
+  </main>
+  <section class="console"><h2>Run log</h2><pre id="log"></pre></section>
+</div>
+
+<footer class="statusbar">
+  <span>Read-only interface on this computer (127.0.0.1)</span>
+  <span>Predictions run on the processor, not the GPU</span>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+<script src="/app.js"></script>
+<script src="/charts.js"></script>
+<script src="/viewer.js"></script>
+<script src="/training.js"></script>
+<script src="/explorer.js"></script>
+<script src="/pages.js"></script>
+</body>
+</html>

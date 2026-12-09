@@ -1,0 +1,352 @@
+<meta charset="utf-8">
+<title>Protein Gap Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* layout: chapter strip on top; 3D stage left (sticky), lesson text right; stacked on phones */
+:root{--bg:#f3f6f7;--panel:#fff;--fg:#14252b;--mut:#55696f;--line:#d3dee1;--acc:#0b7a75;--accfg:#fff;--stage:#e7eef0;
+--C:#68777d;--N:#3567d6;--O:#d2433b;--H:#c3ced2;--known:#2b8c9e;--hid:#d0337f;--pred:#e08a00;--oil:#d9861f;--water:#3b82d8;--neg:#d2433b;--pos:#3567d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171a;--panel:#142226;--fg:#e3eef0;--mut:#93a8ae;--line:#26393f;--acc:#3cc4bb;--accfg:#062321;--stage:#0a1215;--C:#8c9da3;--N:#6b95f0;--O:#ee6a61;--H:#dfe8ea;--known:#4bb5c8;--hid:#f2599f;--pred:#ffb02e;--oil:#f0a444;--water:#62a3f0;--neg:#ee6a61;--pos:#6b95f0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e171a;--panel:#142226;--fg:#e3eef0;--mut:#93a8ae;--line:#26393f;--acc:#3cc4bb;--accfg:#062321;--stage:#0a1215;--C:#8c9da3;--N:#6b95f0;--O:#ee6a61;--H:#dfe8ea;--known:#4bb5c8;--hid:#f2599f;--pred:#ffb02e;--oil:#f0a444;--water:#62a3f0;--neg:#ee6a61;--pos:#6b95f0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:22px}h2{font-size:21px;margin-bottom:8px}h3{font-size:16px;margin:20px 0 4px}
+.wrap{max-width:1180px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button,.file{font:500 13px Inter,system-ui,sans-serif;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--acc)}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.left{position:sticky;top:8px;min-width:0}
+canvas{display:block;width:100%;height:min(62vh,520px);background:var(--stage);border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+.bar label{display:flex;gap:6px;align-items:center;font-size:13px}
+#legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:8px}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+#read{margin-top:8px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+article{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+p{margin:8px 0;max-width:65ch}ul,ol{padding-left:20px;margin:8px 0}li{margin:3px 0}
+.try{border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin:16px 0}
+.try b:first-child{color:var(--acc)}
+pre{overflow-x:auto;background:var(--stage);padding:10px 12px;border-radius:6px;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+table{border-collapse:collapse;font-size:13.5px}td,th{border:1px solid var(--line);padding:4px 9px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+details{margin:10px 0;border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:600}
+.foot{display:flex;justify-content:space-between;margin-top:20px;gap:8px}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}.left{position:static}canvas{height:360px}}
+</style>
+<div class="wrap">
+<h1>Protein Gap Lab</h1>
+<div style="color:var(--mut)">From atoms to a graph neural network, with no biology assumed. Drag to rotate, scroll to zoom, click a ball to inspect it.</div>
+<nav id="nav" aria-label="Chapters"></nav>
+<main>
+  <div class="left">
+    <canvas id="c" aria-label="Interactive 3D molecular model"></canvas>
+    <div id="legend"></div>
+    <div class="bar" id="ctl"></div>
+    <div id="read" aria-live="polite"></div>
+    <div class="bar"><button id="zin">Zoom in</button><button id="zout">Zoom out</button><button id="spin">Spin</button></div>
+  </div>
+  <article id="txt"></article>
+</main>
+</div>
+<script>
+"use strict";
+/* ---------- vector helpers ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], len=a=>Math.hypot(a[0],a[1],a[2]), dist=(a,b)=>len(sub(a,b));
+const unit=a=>mul(a,1/(len(a)||1)), dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const $=s=>document.querySelector(s);
+const fmt=p=>"("+p.map(v=>v.toFixed(2)).join(", ")+")";
+
+/* ---------- tiny 3D renderer ---------- */
+const cv=$("#c"),g=cv.getContext("2d");
+let scene={atoms:[],bonds:[]},yaw=.6,pitch=.35,zoom=1,center=[0,0,0],radius=10,screen=[],dirty=true;
+let spinning=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fit(pts){center=mul(pts.reduce(add,[0,0,0]),1/pts.length);radius=Math.max(3,...pts.map(p=>dist(p,center)))+1.2;zoom=1;dirty=true}
+function show(atoms,bonds){scene={atoms,bonds:bonds||[]};dirty=true}
+function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight,d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue("--"+n).trim();
+  const s=Math.min(w,h)/(2*radius)*zoom,cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
+  const proj=p=>{const q=sub(p,center),x=q[0]*cy+q[2]*sy,z0=-q[0]*sy+q[2]*cy,y=q[1]*cx-z0*sx,z=q[1]*sx+z0*cx,k=1/(1-z/(radius*6));return{x:w/2+x*s*k,y:h/2-y*s*k,z,k}};
+  screen=scene.atoms.map(a=>({a,...proj(a.p)}));
+  const items=screen.map(o=>({z:o.z,o}));
+  for(const b of scene.bonds){const A=proj(b.a),B=proj(b.b);items.push({z:(A.z+B.z)/2-.01,b,A,B})}
+  items.sort((m,n)=>m.z-n.z);
+  for(const it of items){
+    if(it.b){const b=it.b;g.globalAlpha=b.alpha??1;g.strokeStyle=col(b.c||"C");g.lineWidth=Math.max(1,(b.w||.25)*s);g.lineCap="round";g.setLineDash(b.dash?[5,5]:[]);g.beginPath();g.moveTo(it.A.x,it.A.y);g.lineTo(it.B.x,it.B.y);g.stroke();continue}
+    const o=it.o,a=o.a,r=Math.max(2,a.r*s*o.k);g.setLineDash([]);g.globalAlpha=a.alpha??1;
+    g.fillStyle=col(a.c);g.beginPath();g.arc(o.x,o.y,r,0,7);g.fill();
+    const sh=g.createRadialGradient(o.x-r*.35,o.y-r*.35,r*.05,o.x,o.y,r);
+    sh.addColorStop(0,"rgba(255,255,255,.55)");sh.addColorStop(.45,"rgba(255,255,255,0)");sh.addColorStop(1,"rgba(0,0,0,.35)");
+    g.fillStyle=sh;g.fill();
+    if(a.ring){g.strokeStyle=col("fg");g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,r+3,0,7);g.stroke()}
+    if(a.t){g.globalAlpha=1;g.font="600 12px Inter,sans-serif";g.textAlign="center";g.lineWidth=3;g.strokeStyle=col("stage");g.strokeText(a.t,o.x,o.y-r-5);g.fillStyle=col("fg");g.fillText(a.t,o.x,o.y-r-5)}
+  }
+  g.globalAlpha=1;
+}
+(function loop(){if(spinning){yaw+=.003;dirty=true}if(dirty){dirty=false;draw()}requestAnimationFrame(loop)})();
+let drag=null;
+cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,m:0};spinning=false;syncSpin();cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;yaw+=dx*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.008));drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;dirty=true};
+cv.onpointerup=e=>{if(drag&&drag.m<6){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const hit=screen.filter(o=>o.a.pick&&Math.hypot(o.x-x,o.y-y)<18).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(hit)hit.a.pick()}drag=null};
+cv.onpointercancel=()=>drag=null;
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.3,Math.min(6,zoom*(e.deltaY<0?1.1:.9)));dirty=true},{passive:false});
+$("#zin").onclick=()=>{zoom=Math.min(6,zoom*1.2);dirty=true};$("#zout").onclick=()=>{zoom=Math.max(.3,zoom/1.2);dirty=true};
+function syncSpin(){$("#spin").classList.toggle("on",spinning)}
+$("#spin").onclick=()=>{spinning=!spinning;syncSpin()};syncSpin();
+new ResizeObserver(()=>dirty=true).observe(cv);
+new MutationObserver(()=>dirty=true).observe(document.documentElement,{attributes:true});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>dirty=true);
+
+/* ---------- controls ---------- */
+const say=t=>$("#read").textContent=t;
+const legend=list=>$("#legend").innerHTML=list.map(([c,t])=>`<span><i style="background:var(--${c})"></i>${t}</span>`).join("");
+function btns(list,active,on){const box=document.createElement("div");box.className="bar";box.style.margin=0;
+  list.forEach(([v,t])=>{const b=document.createElement("button");b.textContent=t;if(v===active)b.className="on";b.onclick=()=>{[...box.children].forEach(x=>x.className="");b.className="on";on(v)};box.append(b)});$("#ctl").append(box)}
+function action(t,on){const b=document.createElement("button");b.textContent=t;b.onclick=on;$("#ctl").append(b)}
+function slider(id,t,min,max,val,step,on){const l=document.createElement("label");l.innerHTML=`${t} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"> <output>${val}</output>`;
+  const i=l.querySelector("input");i.oninput=()=>{l.querySelector("output").textContent=i.value;on(+i.value)};$("#ctl").append(l)}
+
+/* ---------- toy protein: three helices, C-alpha only ---------- */
+const SPACING=3.8, AA="ALVKEGSTPDAILKEAQRVLNGSDPTEKLAVIEKALREGSAEDKLIAAVKQL";
+function helix(n,cx,cz,dir,y0,ph){return Array.from({length:n},(_,i)=>{const a=i*100*Math.PI/180+ph;return[cx+2.3*Math.cos(a),y0+dir*1.5*i,cz+2.3*Math.sin(a)]})}
+function loopPts(a,b,n,bump){return Array.from({length:n},(_,i)=>{const t=(i+1)/(n+1);return add(lerp(a,b,t),[0,bump*Math.sin(Math.PI*t),0])})}
+function relax(p,fixed,iters,clash){for(let k=0;k<iters;k++){
+  for(let i=0;i<p.length-1;i++){const j=i+1,d=sub(p[j],p[i]),l=len(d)||.001,fi=fixed(i),fj=fixed(j);if(fi&&fj)continue;
+    const c=mul(d,(l-SPACING)/l*(fi||fj?1:.5));if(!fi)p[i]=add(p[i],c);if(!fj)p[j]=sub(p[j],c)}
+  if(clash&&k<iters-60)for(let i=0;i<p.length;i++){if(fixed(i))continue;for(let j=0;j<p.length;j++){if(Math.abs(i-j)<2)continue;const d=sub(p[i],p[j]),l=len(d)||.001;if(l<4.5)p[i]=add(p[i],mul(d,(4.5-l)/l*.3))}}
+}return p}
+function toyProtein(){const a=helix(16,0,0,1,0,0),b=helix(16,10,0,-1,22.5,2),c=helix(12,5,9,1,1,4);
+  const p=[...a,...loopPts(a[15],b[0],4,5),...b,...loopPts(b[15],c[0],4,-5),...c];relax(p,()=>false,80);
+  return{name:"Toy protein (computer-made, 52 residues)",p,res:p.map((_,i)=>AA[i]),num:p.map((_,i)=>i+1)}}
+let P=toyProtein(), gapStart=15, gapLen=8;
+const isHid=i=>i>=gapStart-1&&i<gapStart-1+gapLen;
+const trace=(pts,c,o={})=>pts.slice(1).map((q,i)=>({a:pts[i],b:q,c,w:.5,...o}));
+
+/* ---------- reconstructions ---------- */
+function rebuild(kind){const s=gapStart-1,e=s+gapLen,a=P.p[s-1],b=P.p[e];
+  const out=P.p.map((q,i)=>isHid(i)?lerp(a,b,(i-s+1)/(gapLen+1)):q.slice());
+  if(kind==="geo"){for(let i=s;i<e;i++){const k=i-s;out[i]=add(out[i],[Math.sin(k*2.1),Math.cos(k*1.7),Math.sin(k*1.3+1)])}relax(out,i=>!isHid(i),500,true)}
+  return out}
+function rmsd(pred){let t=0;for(let i=0;i<P.p.length;i++)if(isHid(i))t+=dist(pred[i],P.p[i])**2;return Math.sqrt(t/gapLen)}
+function steps(pred){const d=[];for(let i=gapStart-2;i<gapStart-1+gapLen;i++)d.push(dist(pred[i],pred[i+1]));return[Math.min(...d),Math.max(...d)]}
+function gapSliders(on){const n=P.p.length;gapLen=Math.min(gapLen,n-2);gapStart=Math.min(gapStart,n-gapLen);
+  slider("gs","Gap starts at",2,n-4,gapStart,1,v=>{gapStart=Math.min(v,n-gapLen);on()});
+  slider("gl","Gap length",3,Math.min(20,n-2),gapLen,1,v=>{gapLen=v;gapStart=Math.min(gapStart,n-gapLen);on()})}
+
+/* ---------- small molecules ---------- */
+const T=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(unit);
+function amino(kind){const A=[],B=[];
+  const atom=(el,p,t,note)=>{const a={p,el,c:el,r:el==="H"?.27:.45,t,pick:()=>say(note||({C:"Carbon",N:"Nitrogen",O:"Oxygen",H:"Hydrogen"})[el]+" atom at "+fmt(a.p)+" Å")};A.push(a);return a};
+  const bond=(x,y)=>B.push({x,y,w:.18,c:"C"});
+  const ca=atom("C",[0,0,0],"Cα","Alpha carbon: the centre. All four parts attach here.");
+  const n=atom("N",mul(T[0],1.47),"N","Nitrogen: the front connector of the chain.");
+  const c=atom("C",mul(T[1],1.52),"C","Carbonyl carbon: the back connector of the chain.");
+  const h=atom("H",mul(T[3],1.09));bond(ca,n);bond(ca,c);bond(ca,h);
+  const u=unit(sub(ca.p,c.p)),v=unit(cross(u,[0,0,1]));
+  const o=atom("O",add(c.p,mul(add(mul(u,-.5),mul(v,.87)),1.23)),"O"),oh=atom("O",add(c.p,mul(add(mul(u,-.5),mul(v,-.87)),1.34)),"OH");
+  bond(c,o);bond(c,oh);const ohh=atom("H",add(oh.p,mul(unit(sub(oh.p,ca.p)),.96)));bond(oh,ohh);
+  const around=(parent,from,l,els,tw=0)=>{const w=unit(sub(parent.p,from.p)),e1=unit(cross(w,[.3,.5,.8])),e2=cross(w,e1);
+    return els.map((el,i)=>{const a=tw+i*2*Math.PI/3,dir=add(mul(w,.34),mul(add(mul(e1,Math.cos(a)),mul(e2,Math.sin(a))),.94));
+      const x=atom(el,add(parent.p,mul(dir,el==="H"?1.05:l)));bond(parent,x);return x})};
+  const nh=around(n,ca,1,["H","H"]);
+  let side;
+  if(kind==="G"){side=atom("H",mul(T[2],1.09),"side chain");bond(ca,side)}
+  else{side=atom("C",mul(T[2],1.53),"side chain","First carbon of the side chain.");bond(ca,side);
+    if(kind==="A")around(side,ca,1.5,["H","H","H"]);
+    if(kind==="S"){const s=around(side,ca,1.43,["O","H","H"]);const k=atom("H",add(s[0].p,mul(unit(sub(s[0].p,ca.p)),.96)));bond(s[0],k)}
+    if(kind==="V"){const s=around(side,ca,1.52,["C","C","H"]);around(s[0],side,1.5,["H","H","H"],.5);around(s[1],side,1.5,["H","H","H"],1)}}
+  return{A,B,n,c,ca,oh,ohh,nh}}
+const molBonds=B=>B.map(b=>({a:b.x.p,b:b.y.p,c:b.c,w:b.w}));
+
+/* ---------- chapters ---------- */
+const CH=[
+{t:"1. Atoms",html:`<h2>Atoms and molecules</h2>
+<p>Everything around you is made of <b>atoms</b>, tiny particles that come in types called <b>elements</b>. Proteins use mostly five: carbon (C), nitrogen (N), oxygen (O), hydrogen (H) and a little sulfur (S).</p>
+<p>Atoms that stick together by sharing electrons form a <b>molecule</b>. That link is a <b>covalent bond</b>, drawn as a stick. In programming terms, a molecule is a graph: atoms are nodes and bonds are edges.</p>
+<p>Distances at this scale use the <b>ångström</b> (Å): 1 Å is one ten-billionth of a metre. Bonds are about 1 to 1.5 Å long.</p>
+<h3>Amino acids</h3>
+<p>An <b>amino acid</b> is a small molecule. Proteins are built from 20 standard kinds. All share one frame around a central carbon called <b>Cα</b> (alpha carbon):</p>
+<ul><li><b>N</b> group: the front connector</li><li><b>COOH</b> group (the C with two O): the back connector</li><li>one hydrogen</li><li>the <b>side chain</b>: the part that differs between the 20 kinds</li></ul>
+<div class="scroll"><table><tr><th>Letter</th><th>Name</th><th>Side chain behaviour</th></tr><tr><td>G</td><td>Glycine</td><td>Just one H. Very flexible.</td></tr><tr><td>A</td><td>Alanine</td><td>Small, oily.</td></tr><tr><td>V</td><td>Valine</td><td>Bigger, oily (avoids water).</td></tr><tr><td>S</td><td>Serine</td><td>Has an O–H, likes water.</td></tr></table></div>
+<div class="try"><b>Try it.</b> Switch between the four. Which atoms never change, and which do? The shapes here are simplified models.</div>`,
+init(){legend([["C","Carbon"],["N","Nitrogen"],["O","Oxygen"],["H","Hydrogen"]]);
+  const go=k=>{const m=amino(k);show(m.A,molBonds(m.B));fit(m.A.map(a=>a.p));say(m.A.length+" atoms. Click one.")};
+  btns([["G","Glycine"],["A","Alanine"],["V","Valine"],["S","Serine"]],"A",go);go("A")}},
+
+{t:"2. Chains",html:`<h2>Building a chain</h2>
+<p>To connect two amino acids, the back connector (C) of the first bonds to the front connector (N) of the second. An O and H leave from one side and an H from the other. Together they form one <b>water molecule</b>, H₂O.</p>
+<p>The new C–N link is a <b>peptide bond</b>. What is left of each amino acid inside the chain is called a <b>residue</b>.</p>
+<p>Think of a linked list. Every node has the same <code>prev</code> and <code>next</code> pointers (the <b>backbone</b>) and its own payload (the side chain). The list has a direction: from the N end to the C end.</p>
+<p>A <b>protein</b> is such a chain, usually tens to thousands of residues long. Writing one letter per residue gives its <b>sequence</b>: <code>AGLVSTPA</code>.</p>
+<h3>Residue is not atom</h3>
+<p>One residue holds several atoms: ignoring hydrogens, from 4 (glycine) to 14 (tryptophan).</p>
+<div class="try"><b>Predict first.</b> Join a chain of 100 amino acids. How many water molecules are released? Then press the button and check your reasoning with two.</div>
+<details><summary>Answer</summary><p>99: one for each new bond between neighbours.</p></details>`,
+init(){legend([["C","Carbon"],["N","Nitrogen"],["O","Oxygen"],["H","Hydrogen"]]);let joined=false,t=0;
+  const m1=amino("A"),m2=amino("G");
+  const axis=unit(sub(m1.c.p,m1.ca.p));
+  const target=add(m1.c.p,mul(axis,1.33));
+  /* rotate the second molecule half a turn so its N faces the first one's C */
+  const from=unit(sub(m2.n.p,m2.ca.p)),to=mul(axis,-1),k=unit(add(from,to));
+  m2.A.forEach(a=>a.p=sub(mul(k,2*dot(k,a.p)),a.p));
+  const off=sub(target,m2.n.p);m2.A.forEach(a=>a.p=add(a.p,off));
+  const base=m2.A.map(a=>a.p),gone=[m1.oh,m1.ohh,m2.nh[0]],gbase=gone.map(a=>a.p);
+  const render=()=>{m2.A.forEach((a,i)=>a.p=add(base[i],mul(axis,5*(1-t))));
+    const water=add(m1.c.p,[0,5.5,0]);
+    [water,add(water,[.76,.59,0]),add(water,[-.76,.59,0])].forEach((w,i)=>gone[i].p=lerp(i===2?add(gbase[i],mul(axis,5*(1-t))):gbase[i],w,t));
+    const B=[...m1.B,...m2.B].filter(b=>!(t>.1&&((b.x===m1.c&&b.y===m1.oh)||(b.x===m2.n&&b.y===m2.nh[0]))));
+    const bonds=molBonds(B);if(t>.8)bonds.push({a:m1.c.p,b:m2.n.p,c:"pred",w:.35});if(t>.5)bonds.push({a:gone[0].p,b:gone[2].p,c:"C",w:.18});
+    gone[0].t=t>.8?"water":"OH";
+    show([...m1.A,...m2.A],bonds)};
+  const move=()=>{const goal=joined?1:0;if(CH[cur]!==this)return;t+=Math.sign(goal-t)*.025;if(Math.abs(goal-t)<.03)t=goal;render();if(t!==goal)requestAnimationFrame(move)};
+  action("Join or separate",()=>{joined=!joined;say(joined?"Orange stick: the new peptide bond. The three atoms drifting up are water.":"Two separate amino acids.");move()});
+  render();fit([...m1.A,...m2.A].map(a=>a.p));say("Alanine and glycine, not yet joined.")}},
+
+{t:"3. Folding",html:`<h2>From chain to shape</h2>
+<p>A protein chain does not stay straight. It <b>folds</b> into a particular 3D shape, and that shape largely decides what the protein does. Biologists describe four levels:</p>
+<div class="scroll"><table><tr><th>Level</th><th>Meaning</th></tr><tr><td>Primary</td><td>The sequence of letters</td></tr><tr><td>Secondary</td><td>Local repeating patterns: helices and sheets</td></tr><tr><td>Tertiary</td><td>The full 3D fold of one chain</td></tr><tr><td>Quaternary</td><td>Several folded chains assembled together</td></tr></table></div>
+<ul><li><b>Alpha helix:</b> a spiral staircase, about 3.6 residues per turn.</li><li><b>Beta sheet:</b> stretched strands lying side by side.</li><li><b>Loop:</b> the less regular parts connecting them.</li></ul>
+<p>Both patterns are held by <b>hydrogen bonds</b> (dashed): a weak attraction between an H on one backbone N and an O elsewhere.</p>
+<h3>Why it folds</h3>
+<ul><li><b>Water avoidance</b> (hydrophobic effect), a major driver: oily side chains bury themselves inside, away from water.</li><li><b>Hydrogen bonds</b> hold local and long-range pieces together.</li><li><b>Charges:</b> positive and negative side chains attract.</li><li><b>Close packing:</b> weak van der Waals attraction between neighbouring atoms.</li><li><b>Disulfide bonds:</b> two sulfur-containing residues can bond and act as a staple.</li><li><b>Crowding:</b> two atoms cannot occupy the same space.</li></ul>
+<div class="try"><b>Try it.</b> Choose "Why it folds" and move the slider. Where do the orange (oily) residues end up? This one is a cartoon: it shows the tendency, not real physics or exact distances.</div>`,
+init(){const view=k=>{$("#ctl").querySelectorAll("label").forEach(x=>x.remove());const A=[],B=[];
+    const ball=(p,c,note)=>A.push({p,c,r:.9,pick:()=>say(note)});
+    if(k==="p"){const s="AGLVSTPA";const pts=[...s].map((ch,i)=>[i*3.3-11.5,(i%2)*1.9,0]);pts.forEach((p,i)=>{ball(p,"known","Residue "+(i+1)+": "+s[i]);A[i].t=s[i]});B.push(...trace(pts,"known"));say("Primary: just the order of letters.")}
+    if(k==="h"){const pts=helix(18,0,0,1,-13,0);pts.forEach((p,i)=>ball(p,"known","Helix residue "+(i+1)));B.push(...trace(pts,"known"));for(let i=0;i<14;i++)B.push({a:pts[i],b:pts[i+4],c:"pred",w:.15,dash:true});say("Alpha helix. Dashed: hydrogen bonds from residue i to residue i+4 (drawn between Cα points).")}
+    if(k==="s"){const S=[0,1,2].map(j=>{const q=Array.from({length:8},(_,i)=>[i*3.3-11.5,(i%2?-.95:.95),j*4.8-4.8]);return j===1?q.reverse():q});
+      S.forEach((q,j)=>{q.forEach((p,i)=>ball(p,j===1?"N":"known","Strand "+(j+1)+", position "+(i+1)));B.push(...trace(q,j===1?"N":"known"))});
+      [0,1].forEach(j=>{for(let i=0;i<8;i+=2)B.push({a:S[j][j?7-i:i],b:S[j+1][j?i:7-i],c:"pred",w:.15,dash:true})});say("Beta sheet: three strands side by side, neighbours running in opposite directions.")}
+    if(k==="t"||k==="q"){const T0=toyProtein().p;const copies=k==="q"?[T0.map(p=>add(p,[-14,0,0])),T0.map(p=>[14+10-p[0],22.5-p[1],p[2]])]:[T0];
+      copies.forEach((q,j)=>{q.forEach((p,i)=>ball(p,j?"pred":"known","Chain "+(j+1)+", residue "+(i+1)));B.push(...trace(q,j?"pred":"known"))});say(k==="q"?"Quaternary: two folded chains side by side (illustration).":"Tertiary: three helices packed together by loops.")}
+    if(k==="f"){const oily="AVLIMFW",s="KALDEVSLIKAGEFVSDLMKAEVTIDLKSAVE";const n=s.length;let no=0,nw=0;const no_=[...s].filter(c=>oily.includes(c)).length;
+      const ends=[...s].map(ch=>{const o=oily.includes(ch),i=o?no++:nw++,m=o?no_:n-no_,y=1-2*(i+.5)/m,r=Math.sqrt(1-y*y),a=i*2.4,R=o?4.5:10;return[R*r*Math.cos(a),R*y,R*r*Math.sin(a)]});
+      const open=[...s].map((_,i)=>[(i-n/2)*1.7,Math.sin(i*.9)*2,Math.cos(i*.9)*2]);
+      const upd=f=>{const pts=open.map((p,i)=>lerp(p,ends[i],f));show(pts.map((p,i)=>({p,c:oily.includes(s[i])?"oil":"water",r:1,pick:()=>say(s[i]+": "+(oily.includes(s[i])?"oily, tends to be buried":"water-friendly or flexible, often on the surface"))})),trace(pts,"C",{w:.3}))};
+      slider("fold","Fold",0,1,0,.02,upd);upd(0);fit([...open.filter((_,i)=>i%3===0),...ends]);legend([["oil","Oily residue"],["water","Other residue"]]);say("Unfolded. Move the slider.");return}
+    show(A,B);fit(A.map(a=>a.p));legend([["known","Cα of one residue"],["pred","Hydrogen bond / second chain"]])};
+  btns([["p","Primary"],["h","Helix"],["s","Sheet"],["t","Tertiary"],["q","Quaternary"],["f","Why it folds"]],"h",view);view("h")}},
+
+{t:"4. Data",html:`<h2>A protein as numbers</h2>
+<p>Scientists measure structures with experiments (X-ray crystallography, NMR, cryo-electron microscopy) and deposit them in the <b>Protein Data Bank</b> (PDB). A structure file lists each atom with its position (x, y, z) in Å.</p>
+<pre>ATOM      2  CA  MET A   1      26.266  25.413   2.842
+      |    |   |  |   |        └──── x, y, z ────┘
+      |    |   |  |   residue number
+      |    |   |  chain id
+      |    |   residue type (3 letters)
+      |    atom name (CA = Cα)
+      atom number</pre>
+<h3>Our simplification</h3>
+<p>We keep <b>one point per residue, its Cα</b>. This is a <b>coarse-grained</b> model: side chains and most atoms are ignored. A protein of N residues becomes an N × 3 array of numbers.</p>
+<h3>Distance</h3>
+<pre>d(a, b) = √( (ax−bx)² + (ay−by)² + (az−bz)² )</pre>
+<p>Neighbouring Cα atoms are almost always about <b>3.8 Å</b> apart, because the peptide bond region between them is flat and rigid. The rare exception (a "cis" bond, mostly before proline) is about 2.9 Å.</p>
+<div class="try"><b>Experiment.</b> Click two balls to measure them. Then press "Move the whole protein". Predict first: what happens to the coordinates, and what happens to the distance?</div>
+<details><summary>What it shows</summary><p>Coordinates change, distances do not. The same shape has endless coordinate descriptions. A good model should respect this: rotate the input and the prediction rotates with it. That property is called <b>equivariance</b>.</p></details>
+<h3>Load a real protein</h3>
+<p>The model on screen is computer-made. If you have a <code>.pdb</code> file, load it here. It stays in your browser, and chapters 4 to 6 will use it.</p>
+<p><label class="file">Choose .pdb file <input type="file" id="pdb" accept=".pdb,.ent,.txt"></label></p>`,
+init(){let picked=[];legend([["known","Cα atom"],["pred","Selected"]]);
+  const render=()=>{show(P.p.map((p,i)=>({p,c:picked.includes(i)?"pred":"known",r:.95,ring:picked.includes(i),t:picked.includes(i)?P.res[i]+P.num[i]:"",pick:()=>{picked=[...picked.filter(j=>j!==i),i].slice(-2);render()}})),
+      [...trace(P.p,"known"),...(picked.length===2?[{a:P.p[picked[0]],b:P.p[picked[1]],c:"pred",w:.2,dash:true}]:[])]);
+    say(P.name+"\n"+(picked.length?picked.map(i=>P.res[i]+P.num[i]+"  "+fmt(P.p[i])).join("\n")+(picked.length===2?"\ndistance: "+dist(P.p[picked[0]],P.p[picked[1]]).toFixed(2)+" Å":"\nClick a second ball."):"Click a ball."))};
+  action("Move the whole protein",()=>{const c=Math.cos(.7),s=Math.sin(.7);P.p=P.p.map(([x,y,z])=>[c*x-s*y+5,s*x+c*y-3,z+2]);fit(P.p);render()});
+  action("Back to toy protein",()=>{P=toyProtein();gapStart=15;gapLen=8;picked=[];fit(P.p);render()});
+  $("#pdb").onchange=async e=>{const f=e.target.files[0];if(!f)return;const p=[],res=[],num=[];let chain=null;
+    const code={ALA:"A",ARG:"R",ASN:"N",ASP:"D",CYS:"C",GLN:"Q",GLU:"E",GLY:"G",HIS:"H",ILE:"I",LEU:"L",LYS:"K",MET:"M",PHE:"F",PRO:"P",SER:"S",THR:"T",TRP:"W",TYR:"Y",VAL:"V"};
+    for(const l of (await f.text()).split("\n")){if(l.startsWith("ENDMDL"))break;if(!l.startsWith("ATOM")||l.slice(12,16).trim()!=="CA")continue;if(l[16]!==" "&&l[16]!=="A")continue;
+      chain??=l[21];if(l[21]!==chain)continue;const q=[30,38,46].map(i=>parseFloat(l.slice(i,i+8)));if(q.some(isNaN))continue;p.push(q);res.push(code[l.slice(17,20)]||"X");num.push(parseInt(l.slice(22,26)))}
+    if(p.length<8){say("No usable Cα atoms found. Pick a text file in .pdb format (not .cif).");return}
+    P={name:f.name+", chain "+chain.trim()+": "+p.length+" residues",p,res,num};gapStart=Math.max(2,Math.floor(p.length/3));picked=[];fit(P.p);render()};
+  fit(P.p);render()}},
+
+{t:"5. The problem",html:`<h2>Filling the gap</h2>
+<p>We take a protein whose structure is known and <b>hide</b> the coordinates of a stretch of residues. We still know their letters and positions in the sequence. The task is to predict their (x, y, z).</p>
+<p>Because we hid them ourselves, we know the right answer and can score the prediction. The hidden answer is the <b>ground truth</b>.</p>
+<h3>The score: RMSD</h3>
+<pre>RMSD = √( (1/N) · Σ ‖predicted_i − true_i‖² )</pre>
+<ul><li><b>N</b>: number of hidden residues</li><li><b>‖…‖</b>: distance between predicted and true position</li><li>squaring punishes big misses more; the root brings the unit back to Å</li></ul>
+<p>0 is perfect. We score <b>only the hidden residues</b>, in the frame of the known part, without sliding the prediction to fit better.</p>
+<h3>Two methods without AI (baselines)</h3>
+<ol><li><b>Straight line:</b> spread the points evenly between the two ends.</li><li><b>Geometry repair:</b> start near the line, then repeatedly nudge points until neighbours are about 3.8 Å apart and they do not overlap.</li></ol>
+<p>A neural network is only worth using if it beats these.</p>
+<div class="try"><b>Experiment.</b> Predict which method scores better, then compare. Watch the spacing figure as well as RMSD. Make the gap longer. Does valid spacing guarantee the correct shape?</div>`,
+init(){let mode="truth",ghost=true;
+  const render=()=>{const pred=mode==="line"||mode==="geo"?rebuild(mode):P.p,A=[],B=[],n=P.p.length;
+    for(let i=0;i<n;i++){const h=isHid(i);if(h&&mode==="mask")continue;const c=h?(mode==="truth"?"hid":"pred"):"known";
+      A.push({p:pred[i],c,r:.95,t:i===gapStart-2||i===gapStart-1+gapLen?P.res[i]+P.num[i]:"",pick:()=>say("Residue "+P.res[i]+P.num[i]+(h?" (hidden region)":" (known)")+"  "+fmt(pred[i]))})}
+    for(let i=0;i<n-1;i++){const h=isHid(i)||isHid(i+1);if(h&&mode==="mask")continue;B.push({a:pred[i],b:pred[i+1],c:h?(mode==="truth"?"hid":"pred"):"known",w:.5});
+      if(h&&ghost&&mode!=="truth")B.push({a:P.p[i],b:P.p[i+1],c:"hid",w:.35,alpha:.4})}
+    show(A,B);
+    const span=dist(P.p[gapStart-2],P.p[gapStart-1+gapLen]);let s="Hidden: "+gapLen+" residues. End to end: "+span.toFixed(1)+" Å, maximum reachable "+((gapLen+1)*SPACING).toFixed(1)+" Å.";
+    if(mode==="line"||mode==="geo"){const[a,b]=steps(pred);s+="\nRMSD on hidden residues: "+rmsd(pred).toFixed(2)+" Å\nNeighbour spacing: "+a.toFixed(2)+" to "+b.toFixed(2)+" Å (expected about 3.8)"}
+    say(s)};
+  legend([["known","Known"],["hid","True hidden region"],["pred","Prediction"]]);
+  btns([["truth","Ground truth"],["mask","Masked"],["line","Straight line"],["geo","Geometry repair"]],mode,v=>{mode=v;render()});
+  action("Show or hide true shape",()=>{ghost=!ghost;render()});gapSliders(render);fit(P.p);render()}},
+
+{t:"6. Graphs and GNNs",html:`<h2>The AI approach</h2>
+<p>We describe the protein as a <b>graph</b>:</p>
+<ul><li><b>Nodes:</b> residues. Features: amino-acid type, position, whether coordinates are hidden.</li><li><b>Sequence edges:</b> residue i to i+1. Always known.</li><li><b>Contact edges:</b> two residues closer than a chosen distance, often around 8 Å.</li></ul>
+<ul><li><b>Guessed edges:</b> hidden residues are first placed on a straight line between the two ends. Contacts measured from those guessed positions are allowed, because they contain nothing about the answer. Some of them are wrong.</li></ul>
+<h3>The leakage trap</h3>
+<p>If contact edges to hidden residues are computed from the true structure, they tell the model where those residues are. Switch to <b>Leaky graph</b> and look at the red edges. The honest rule is <b>mask first, then build the graph</b>.</p>
+<h3>Message passing</h3>
+<p>A <b>graph neural network</b> works in rounds. In each round every node collects messages from its neighbours and updates its own list of numbers (its <b>embedding</b>):</p>
+<pre>m_i = Σ over neighbours j of  f(h_i, h_j, e_ij)
+h_i = u(h_i, m_i)</pre>
+<ul><li><b>h_i</b>: embedding of node i</li><li><b>e_ij</b>: information on the edge</li><li><b>f, u</b>: small neural networks whose weights are learned</li><li><b>Σ</b>: a sum, so neighbour order does not matter</li></ul>
+<p>After k rounds a node has heard from nodes up to k edges away.</p>
+<div class="try"><b>Experiment.</b> With an 8-residue gap on the honest graph, predict how many rounds it takes until every hidden node has heard from a known one, first with a cutoff of 8 Å and then 5 Å. Check with the "Rounds" slider. What do the guessed edges change?</div>
+<h3>Why geometry-aware models</h3>
+<p>A basic GCN treats coordinates as ordinary features, so a rotated protein looks like new data. An <b>equivariant</b> network (for example EGNN) works from distances and moves points along the directions between them:</p>
+<pre>x_i ← x_i + C · Σ_j (x_i − x_j) · φ(m_ij)</pre>
+<p><b>x_i</b> is a position, <b>m_ij</b> a message built from the embeddings and the distance, <b>φ</b> a small network giving how strongly to push or pull, and <b>C</b> a scaling constant. Rotating the input then rotates the output automatically.</p>
+<h3>Training</h3>
+<pre>loss = mean over hidden i of ‖x̂_i − x_i‖²
+     + λ · mean over neighbour pairs of (‖x̂_i − x̂_i+1‖ − 3.8)²</pre>
+<p><b>x̂</b> is the prediction, <b>x</b> the truth, and <b>λ</b> sets how much correct spacing matters. We train on many proteins and test on proteins unlike them.</p>
+<p><b>Status:</b> no network has been trained yet, so this page shows no AI prediction. Whether it beats the baselines is the research question.</p>`,
+init(){let leaky=false,cut=8,rounds=0;
+  const render=()=>{const n=P.p.length,x=leaky?P.p:rebuild("line"),E=[],adj=P.p.map(()=>[]);
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const seq=j===i+1,h=isHid(i)||isHid(j);if(seq||dist(x[i],x[j])<cut){E.push({i,j,seq,h});adj[i].push(j);adj[j].push(i)}}
+    const hop=P.p.map((_,i)=>isHid(i)?Infinity:0);let q=hop.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+    for(let k=1;q.length;k++){const nx=[];for(const i of q)for(const j of adj[i])if(hop[j]===Infinity){hop[j]=k;nx.push(j)}q=nx}
+    show(x.map((p,i)=>({p,c:!isHid(i)?"known":hop[i]<=rounds?"pred":"hid",r:.9,pick:()=>say("Residue "+P.res[i]+P.num[i]+": "+adj[i].length+" neighbours"+(isHid(i)?", hears from a known residue in round "+hop[i]:""))})),
+      E.map(e=>({a:x[e.i],b:x[e.j],c:e.seq?"C":e.h?(leaky?"O":"oil"):"known",w:e.seq?.35:.08,alpha:e.seq||e.h?1:.45})));
+    const reached=hop.filter((v,i)=>isHid(i)&&v<=rounds).length,bad=E.filter(e=>!e.seq&&e.h).length;
+    say(E.length+" edges. "+(leaky?"LEAK: "+bad+" contact edges reveal where hidden residues are.":"Honest: "+bad+" guessed edges, measured from straight-line placeholder positions.")+"\nAfter "+rounds+" rounds, "+reached+" of "+gapLen+" hidden residues have heard from a known one.")};
+  legend([["known","Known / contact edge"],["hid","Hidden"],["pred","Hidden, reached"],["oil","Guessed edge"],["O","Leaked edge"]]);
+  btns([[false,"Honest graph"],[true,"Leaky graph"]],false,v=>{leaky=v;render()});
+  slider("cut","Contact cutoff (Å)",5,12,8,.5,v=>{cut=v;render()});slider("rd","Rounds",0,10,0,1,v=>{rounds=v;render()});gapSliders(render);fit(P.p);render()}},
+
+{t:"7. Check yourself",html:`<h2>Can you defend it?</h2><p>Say each answer out loud before opening it.</p>
+<details><summary>What is a residue, and how does it differ from an atom?</summary><p>A residue is one amino-acid unit inside a protein chain. It contains several atoms. We represent each by its Cα atom only.</p></details>
+<details><summary>What exactly does the model predict?</summary><p>The 3D positions of existing residues whose coordinates are hidden. Their identities and sequence positions are given. It creates no residues and predicts no edges.</p></details>
+<details><summary>How is this different from AlphaFold?</summary><p>AlphaFold predicts a whole structure starting from the sequence. We are given most of the structure and fill a small gap.</p></details>
+<details><summary>Where can data leakage happen?</summary><p>Building edges or features from true hidden coordinates, and testing on proteins very similar to training ones.</p></details>
+<details><summary>Why is a baseline necessary?</summary><p>An RMSD number means little on its own. Beating a straight line and geometry repair shows the model learned something beyond simple constraints.</p></details>
+<details><summary>Why can two correct methods disagree on a loop?</summary><p>Some regions are flexible and take several shapes, so one single answer may not exist.</p></details>
+<details><summary>What are the limits of this approach?</summary><p>Cα only, so no side chains or atomic clashes. Experimental structures have their own uncertainty. Long gaps are much harder than short ones.</p></details>
+<h3>Where Neo4j fits (later)</h3><p>A graph database can store proteins, residues, contacts and experiment results so you can query relationships. Large coordinate arrays and training tensors are better kept in ordinary numerical files.</p>`,
+init(){legend([["known","Toy protein"]]);show(P.p.map((p,i)=>({p,c:isHid(i)?"pred":"known",r:.95})),P.p.slice(1).map((q,i)=>({a:P.p[i],b:q,c:isHid(i+1)?"pred":"known",w:.5})));fit(P.p);say(P.name)}}
+];
+
+let cur=0;
+function open(i){cur=i;$("#ctl").innerHTML="";say("");const c=CH[i];
+  $("#txt").innerHTML=c.html+`<div class="foot"><button id="prev" ${i?"":"hidden"}>Previous</button><span></span><button id="next" class="on" ${i<CH.length-1?"":"hidden"}>Next chapter</button></div>`;
+  const go=j=>{open(j);$("#nav").scrollIntoView({block:"start"})};
+  $("#prev").onclick=()=>go(i-1);$("#next").onclick=()=>go(i+1);
+  [...$("#nav").children].forEach((b,j)=>b.classList.toggle("on",i===j));c.init()}
+CH.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c.t;b.onclick=()=>open(i);$("#nav").append(b)});
+open(0);
+</script>

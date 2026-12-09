@@ -1,0 +1,63 @@
+egnn-v1 seed0   2026-11-27T01:42:56   NVIDIA GeForce RTX 3050 6GB Laptop GPU
+184,326 parameters, 54 training proteins, 420 validation regions from 7 proteins, 20000 steps x 8 regions
+step     0  loss      -  val RMSD  4: 3.17  8: 5.10  12: 7.62  score 5.293 (line 5.293)  better 0/7    0.0 min  *best*
+PASS  untrained model scores like the straight line, better on 0 proteins
+step   500  loss  29.70  val RMSD  4: 2.98  8: 4.64  12: 6.97  score 4.866 (line 5.293)  better 7/7    0.3 min  *best*
+step  1000  loss  26.57  val RMSD  4: 2.90  8: 4.41  12: 6.75  score 4.687 (line 5.293)  better 7/7    0.6 min  *best*
+step  1500  loss  25.78  val RMSD  4: 2.77  8: 4.29  12: 6.45  score 4.504 (line 5.293)  better 7/7    0.9 min  *best*
+step  2000  loss  23.43  val RMSD  4: 2.68  8: 4.14  12: 6.23  score 4.350 (line 5.293)  better 7/7    1.1 min  *best*
+step  2500  loss  22.90  val RMSD  4: 2.49  8: 4.00  12: 5.94  score 4.147 (line 5.293)  better 7/7    1.4 min  *best*
+step  3000  loss  20.07  val RMSD  4: 2.49  8: 3.88  12: 5.95  score 4.104 (line 5.293)  better 7/7    1.7 min  *best*
+step  3500  loss  18.94  val RMSD  4: 2.40  8: 3.77  12: 5.66  score 3.940 (line 5.293)  better 7/7    2.0 min  *best*
+step  4000  loss  17.62  val RMSD  4: 2.30  8: 3.67  12: 5.43  score 3.796 (line 5.293)  better 7/7    2.3 min  *best*
+step  4500  loss  17.60  val RMSD  4: 2.24  8: 3.58  12: 5.27  score 3.697 (line 5.293)  better 7/7    2.6 min  *best*
+step  5000  loss  16.20  val RMSD  4: 2.22  8: 3.44  12: 5.13  score 3.594 (line 5.293)  better 7/7    2.8 min  *best*
+step  5500  loss  16.00  val RMSD  4: 2.23  8: 3.43  12: 5.08  score 3.582 (line 5.293)  better 7/7    3.1 min  *best*
+step  6000  loss  15.27  val RMSD  4: 2.21  8: 3.44  12: 5.08  score 3.575 (line 5.293)  better 7/7    3.4 min  *best*
+step  6500  loss  14.93  val RMSD  4: 2.18  8: 3.24  12: 4.87  score 3.433 (line 5.293)  better 7/7    3.7 min  *best*
+step  7000  loss  14.71  val RMSD  4: 2.13  8: 3.25  12: 4.89  score 3.424 (line 5.293)  better 7/7    4.1 min  *best*
+step  7500  loss  14.00  val RMSD  4: 2.09  8: 3.18  12: 4.82  score 3.366 (line 5.293)  better 7/7    4.4 min  *best*
+step  8000  loss  13.87  val RMSD  4: 2.11  8: 3.20  12: 4.70  score 3.339 (line 5.293)  better 7/7    4.7 min  *best*
+step  8500  loss  13.05  val RMSD  4: 2.14  8: 3.21  12: 4.75  score 3.366 (line 5.293)  better 7/7    5.0 min
+step  9000  loss  12.58  val RMSD  4: 2.18  8: 3.16  12: 4.71  score 3.347 (line 5.293)  better 7/7    5.3 min
+step  9500  loss  12.65  val RMSD  4: 2.08  8: 3.06  12: 4.69  score 3.278 (line 5.293)  better 7/7    5.6 min  *best*
+step 10000  loss  12.71  val RMSD  4: 2.10  8: 3.18  12: 4.67  score 3.314 (line 5.293)  better 7/7    6.0 min
+step 10500  loss  12.30  val RMSD  4: 2.08  8: 3.05  12: 4.61  score 3.247 (line 5.293)  better 7/7    6.2 min  *best*
+step 11000  loss  12.23  val RMSD  4: 2.07  8: 3.05  12: 4.55  score 3.221 (line 5.293)  better 7/7    6.5 min  *best*
+step 11500  loss  11.74  val RMSD  4: 2.09  8: 3.05  12: 4.70  score 3.282 (line 5.293)  better 7/7    6.8 min
+step 12000  loss  11.89  val RMSD  4: 2.08  8: 2.99  12: 4.60  score 3.222 (line 5.293)  better 7/7    7.1 min
+step 12500  loss  11.70  val RMSD  4: 2.08  8: 2.99  12: 4.60  score 3.223 (line 5.293)  better 7/7    7.3 min
+step 13000  loss  11.41  val RMSD  4: 2.03  8: 2.94  12: 4.55  score 3.173 (line 5.293)  better 7/7    7.6 min  *best*
+step 13500  loss  11.06  val RMSD  4: 2.04  8: 2.88  12: 4.47  score 3.130 (line 5.293)  better 7/7    7.9 min  *best*
+step 14000  loss  11.22  val RMSD  4: 2.01  8: 2.92  12: 4.45  score 3.130 (line 5.293)  better 7/7    8.2 min
+step 14500  loss  10.98  val RMSD  4: 2.04  8: 2.94  12: 4.45  score 3.142 (line 5.293)  better 7/7    8.5 min
+step 15000  loss  10.97  val RMSD  4: 2.01  8: 2.90  12: 4.43  score 3.114 (line 5.293)  better 7/7    8.8 min  *best*
+step 15500  loss  10.92  val RMSD  4: 2.01  8: 2.90  12: 4.41  score 3.109 (line 5.293)  better 7/7    9.1 min  *best*
+step 16000  loss  11.07  val RMSD  4: 2.01  8: 2.91  12: 4.43  score 3.116 (line 5.293)  better 7/7    9.3 min
+step 16500  loss  10.45  val RMSD  4: 2.01  8: 2.90  12: 4.42  score 3.110 (line 5.293)  better 7/7    9.6 min
+step 17000  loss  10.30  val RMSD  4: 2.01  8: 2.88  12: 4.46  score 3.114 (line 5.293)  better 7/7    9.9 min
+step 17500  loss  10.49  val RMSD  4: 2.00  8: 2.86  12: 4.43  score 3.096 (line 5.293)  better 7/7   10.2 min  *best*
+step 18000  loss  10.54  val RMSD  4: 2.00  8: 2.88  12: 4.42  score 3.097 (line 5.293)  better 7/7   10.4 min
+step 18500  loss  10.53  val RMSD  4: 2.00  8: 2.87  12: 4.40  score 3.087 (line 5.293)  better 7/7   10.7 min  *best*
+step 19000  loss  10.42  val RMSD  4: 1.99  8: 2.86  12: 4.40  score 3.081 (line 5.293)  better 7/7   11.0 min  *best*
+step 19500  loss  10.51  val RMSD  4: 1.99  8: 2.85  12: 4.38  score 3.075 (line 5.293)  better 7/7   11.3 min  *best*
+step 20000  loss  10.63  val RMSD  4: 1.99  8: 2.85  12: 4.40  score 3.082 (line 5.293)  better 7/7   11.6 min
+
+PASS  reloaded best checkpoint reproduces its scores: largest difference 2.9e-06 A (GPU sums are not bit-exact)
+
+RESULT  best checkpoint (step 19500), VALIDATION only, 7 proteins, preliminary
+  length   model    line   model-line   spacing error model / line   better
+       4    1.99    3.17        -1.17                0.58 / 1.46   7 of 7
+       8    2.85    5.10        -2.24                0.77 / 1.96   7 of 7
+      12    4.38    7.62        -3.24                0.96 / 2.36   7 of 7
+     all    3.07    5.29        -2.22                              7 of 7
+
+without 2FB6 (possible multimer): model 3.21  line 5.37  better 6 of 6
+
+by main structure type of the hidden residues (mean over regions):
+  helix   model  2.39   line  4.41   (134 regions)
+  strand  model  2.89   line  5.09   (118 regions)
+  other   model  4.23   line  5.86   (85 regions)
+  mixed   model  3.26   line  6.42   (83 regions)
+
+finished. speed in this session: 28.8 steps/s (including validation)

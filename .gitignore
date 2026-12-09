@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# large generated slide clips (about 130 MB)
+outputs/slides/
+# short test run and last-step checkpoints (best.pt is kept)
+outputs/runs/egnn-v1_smoke/
+outputs/runs/*/last.pt
+# LaTeX build files
+presentation/*.aux
+presentation/*.log
+presentation/*.out
+.env

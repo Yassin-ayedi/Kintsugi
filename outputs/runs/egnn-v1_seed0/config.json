@@ -1,0 +1,81 @@
+{
+ "run": "egnn-v1 seed0",
+ "started": "2026-11-27T01:42:56",
+ "device": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+ "settings": {
+  "seed": 0,
+  "steps": 20000,
+  "batch": 8,
+  "eval_every": 500,
+  "lr": 0.0005,
+  "lr_final": 5e-06,
+  "spacing_weight": 1.0,
+  "grad_clip": 1.0,
+  "width": 64,
+  "layers": 6,
+  "min_gap": 4,
+  "max_gap": 12,
+  "contact_cutoff": 8.0
+ },
+ "train_proteins": 54,
+ "validation_proteins": 7,
+ "validation_gaps": 420,
+ "samples": [
+  {
+   "entry": "1W66",
+   "residues": 218,
+   "resolution": 1.08,
+   "flags": []
+  },
+  {
+   "entry": "1WC2",
+   "residues": 180,
+   "resolution": 1.2,
+   "flags": [
+    "shared fold"
+   ]
+  },
+  {
+   "entry": "28IM",
+   "residues": 138,
+   "resolution": 1.13,
+   "flags": [
+    "no fold label"
+   ]
+  },
+  {
+   "entry": "2FB6",
+   "residues": 116,
+   "resolution": 1.46,
+   "flags": [
+    "shared fold",
+    "possible multimer"
+   ]
+  },
+  {
+   "entry": "4F25",
+   "residues": 81,
+   "resolution": 1.9,
+   "flags": [
+    "shared fold"
+   ]
+  },
+  {
+   "entry": "5VNY",
+   "residues": 65,
+   "resolution": 1.101,
+   "flags": [
+    "shared fold"
+   ]
+  },
+  {
+   "entry": "8CDS",
+   "residues": 126,
+   "resolution": 1.53,
+   "flags": [
+    "shared fold"
+   ]
+  }
+ ],
+ "parameters": 184326
+}

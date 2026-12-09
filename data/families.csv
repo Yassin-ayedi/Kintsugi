@@ -1,0 +1,200 @@
+entry,source,id,name
+1CVZ,CATH,3.90.70.10,Cysteine proteinases
+1CVZ,ECOD,301620,ETN0001 domain-like
+1CVZ,Pfam,PF00112,Papain family cysteine protease (Peptidase_C1)
+1CVZ,SCOP,54001,Cysteine proteinases
+1DLW,CATH,1.10.490.10,Globins
+1DLW,ECOD,300348,Globin-like
+1DLW,Pfam,PF01152,Bacterial-like globin (Bac_globin)
+1DLW,SCOP,46458,Globin-like
+1I1N,CATH,3.40.50.150,Vaccinia Virus protein VP39
+1I1N,ECOD,301469,Rossmann-related
+1I1N,Pfam,PF01135,Protein-L-isoaspartate(D-aspartate) O-methyltransferase (PCMT) (PCMT)
+1I1N,SCOP,53335,S-adenosyl-L-methionine-dependent methyltransferases
+1J74,CATH,3.10.110.10,Ubiquitin Conjugating Enzyme
+1J74,ECOD,301620,ETN0001 domain-like
+1J74,Pfam,PF00179,Ubiquitin-conjugating enzyme (UQ_con)
+1J74,SCOP,54495,UBC-like
+1JG4,CATH,3.40.50.150,Vaccinia Virus protein VP39
+1JG4,ECOD,301622,C-terminal subdomain in Lon-related proteases catalytic domains
+1JG4,Pfam,PF01135,Protein-L-isoaspartate(D-aspartate) O-methyltransferase (PCMT) (PCMT)
+1JG4,SCOP,53335,S-adenosyl-L-methionine-dependent methyltransferases
+1P4P,CATH,3.90.930.1,
+1P4P,ECOD,300218,Outer surface protein
+1P4P,SCOP,51087,Outer surface protein
+1TUV,CATH,3.30.70.100,
+1TUV,ECOD,300843,Dimeric alpha+beta barrel
+1TUV,Pfam,PF03992,Antibiotic biosynthesis monooxygenase (ABM)
+1TUV,SCOP,54909,Dimeric alpha+beta barrel
+1TVQ,CATH,2.40.128.20,Calycin beta-barrel core domain
+1TVQ,ECOD,301614,Phage tail fiber protein trimerization domain
+1TVQ,Pfam,PF00061,Lipocalin / cytosolic fatty-acid binding protein family (Lipocalin)
+1TVQ,SCOP,50814,Lipocalins
+1UCA,CATH,3.90.730.10,Ribonuclease T2-like
+1UCA,ECOD,301620,ETN0001 domain-like
+1UCA,Pfam,PF00445,Ribonuclease T2 family (Ribonuclease_T2)
+1UCA,SCOP,55895,Ribonuclease Rh-like
+1VKU,CATH,1.10.1200.10,ACP-like
+1VKU,ECOD,300536,Acyl-carrier protein (ACP)
+1VKU,Pfam,PF00550,Phosphopantetheine attachment site (PP-binding)
+1VKU,SCOP,47336,ACP-like
+1W66,CATH,3.30.930.10,Bira Bifunctional Protein; Domain 2
+1W66,ECOD,301179,Class II aaRS and biotin synthetases
+1W66,Pfam,PF21948,Lipoyl protein ligase A/B catalytic domain (LplA-B_cat)
+1W66,SCOP,55681,Class II aaRS and biotin synthetases
+1WC2,CATH,2.40.40.10,RlpA-like domain
+1WC2,ECOD,300001,RIFT-related
+1WC2,Pfam,PF22514,EXPB1-like domain 1 (EXPB1_D1)
+1WC2,SCOP,50685,Barwin-like endoglucanases
+1WNA,CATH,3.40.1530.10,TTHA1528-like
+1WNA,ECOD,301100,TTHA1528-like
+1WNA,Pfam,PF11432,Protein of unknown function (DUF3197) (DUF3197)
+1WNA,SCOP,143592,TTHA1528-like
+1YBZ,CATH,1.20.59.10,Chorismate mutase
+1YBZ,ECOD,300562,Chorismate mutase II
+1YBZ,Pfam,PF01817,Chorismate mutase type II (CM_2)
+1YBZ,SCOP,48600,Chorismate mutase II
+28IM,Pfam,PF00337,Galactoside-binding lectin (Gal-bind_lectin)
+2D58,ECOD,302468,HTH
+2D58,Pfam,PF21008,Allograft inflammatory factor 1 (AIF-1)
+2FB6,CATH,3.40.1260.10,DsrEFH-like
+2FB6,ECOD,301934,Globin-like
+2I6M,CATH,3.90.190.10,Protein tyrosine phosphatase superfamily
+2I6M,ECOD,302468,HTH
+2I6M,Pfam,PF22784,"Swiss Army Knife protein, DSP-PTPase phosphatase domain (PTP-SAK)"
+2NUH,CATH,3.30.70.120,
+2NUH,ECOD,301935,Immunoglobulin-related
+2NUH,Pfam,PF03091,CutA1 divalent ion tolerance protein (CutA1)
+2NUH,SCOP,54913,GlnB-like
+2YXB,CATH,3.40.50.280,Cobalamin-binding domain
+2YXB,ECOD,302836,Fusion glycoprotein F2
+2YXB,Pfam,PF02310,B12 binding domain (B12-binding)
+2ZTX,CATH,2.40.10.10,Trypsin-like serine proteases
+2ZTX,ECOD,302468,HTH
+2ZTX,Pfam,PF00548,3C cysteine protease (picornain 3C) (Peptidase_C3)
+2ZTX,SCOP,50494,Trypsin-like serine proteases
+3ADG,CATH,3.30.160.20,
+3ADG,ECOD,302469,Phage tail protein-like
+3ADG,Pfam,PF00035,Double-stranded RNA binding motif (dsrm)
+3AKB,CATH,1.10.238.10,EF-hand
+3AKB,ECOD,303183,Enterocin 7A and 7B
+3AKB,Pfam,PF13499,EF-hand domain pair (EF-hand_7)
+3DXY,CATH,3.40.50.150,Vaccinia Virus protein VP39
+3DXY,ECOD,302468,HTH
+3DXY,Pfam,PF02390,Putative methyltransferase (Methyltransf_4)
+3GBW,CATH,2.60.120.820,PHR domain
+3GBW,ECOD,301743,Thioredoxin-like
+3GBW,Pfam,PF08005,PHR domain (PHR)
+3HVW,CATH,3.30.70.270,Reverse transcriptase/Diguanylate cyclase domain
+3HVW,ECOD,301749,Immunoglobulin-related
+3I47,CATH,1.10.12.10,"Lyase 2-enoyl-coa Hydratase, Chain  A, domain 2"
+3I47,CATH,3.90.226.10,"2-enoyl-CoA Hydratase; Chain A, domain 1"
+3I47,ECOD,301752,HMA-related
+3I47,Pfam,PF00378,Enoyl-CoA hydratase/isomerase (ECH_1)
+3I47,SCOP,52096,ClpP/crotonase
+3M3M,CATH,1.20.1050.10,
+3M3M,CATH,3.40.30.10,Glutaredoxin
+3M3M,ECOD,302843,Subtilisin-like
+3M3M,Pfam,PF00043,"Glutathione S-transferase, C-terminal domain (GST_C)"
+3M3M,Pfam,PF13409,"Glutathione S-transferase, N-terminal domain (GST_N_2)"
+3M3M,SCOP,47616,GST C-terminal domain-like
+3M3M,SCOP,52833,Thioredoxin-like
+3N5A,CATH,2.60.40.150,C2 domain
+3N5A,ECOD,301774,Ankyrin repeat
+3N5A,Pfam,PF00168,C2 domain (C2)
+3N5A,SCOP,49562,"C2 domain (Calcium/lipid-binding domain, CaLB)"
+3O6P,CATH,3.10.105.10,Dipeptide-binding Protein; Domain 3
+3O6P,ECOD,301740,UBC-like
+3O6P,Pfam,PF00496,"Bacterial extracellular solute-binding proteins, family 5 Middle (SBP_bac_5)"
+3OIH,CATH,3.20.20.80,Glycosidases
+3OIH,ECOD,302469,Phage tail protein-like
+3OIH,SCOP,51445,(Trans)glycosidases
+3OOS,CATH,3.40.50.1820,"Alpha/Beta hydrolase fold, catalytic domain"
+3OOS,CATH,6.10.140.700,
+3OOS,ECOD,301775,Immunoglobulin-related
+3OOS,Pfam,PF00561,alpha/beta hydrolase fold (Abhydrolase_1)
+3SU2,CATH,2.40.10.10,Trypsin-like serine proteases
+3SU2,CATH,2.40.10.120,
+3SU2,ECOD,302472,Ubiquitin-related
+3SU2,SCOP,50494,Trypsin-like serine proteases
+3T92,CATH,1.20.1020.10,TAZ domain
+3T92,ECOD,302836,Fusion glycoprotein F2
+3T92,Pfam,PF02135,TAZ zinc finger (zf-TAZ)
+3TBN,ECOD,301740,UBC-like
+3TBN,Pfam,PF09360,Iron-binding zinc finger CDGSH type (zf-CDGSH)
+3ZJ0,CATH,3.40.630.30,Gcn5-related N-acetyltransferase (GNAT)
+3ZJ0,ECOD,302638,Class I glutamine amidotransferase-like
+3ZJ0,Pfam,PF00583,Acetyltransferase (GNAT) family (Acetyltransf_1)
+4ALZ,CATH,3.30.1340.30,
+4ALZ,CATH,3.30.70.1770,
+4ALZ,ECOD,303288,Domain in virus attachment proteins
+4ALZ,Pfam,PF16693,YscD/CdsD-like Bon-like domain 1 (Yop-YscD_ppl_1st)
+4ALZ,Pfam,PF21934,YscD/CdsD-like Bon-like domain 3 (Yop-YscD_ppl_3rd)
+4ALZ,Pfam,PF21937,YscD/CdsD-like Bon-like domain 2 (Yop-YscD_ppl_2nd)
+4AQO,CATH,2.60.40.10,Immunoglobulins
+4AQO,ECOD,302517,Major vault protein (MVP) structural repeat domain
+4AQO,Pfam,PF18911,PKD domain (PKD_4)
+4F25,CATH,3.30.70.330,RRM (RNA recognition motif) domain
+4F25,ECOD,301930,SH3
+4F25,Pfam,PF00076,RNA recognition motif (RRM_1)
+4F25,SCOP,54928,"RNA-binding domain, RBD, aka RNA recognition motif (RRM)"
+4GFX,CATH,2.60.40.640,
+4GFX,ECOD,302761,FAD-linked reductases-C
+4GFX,Pfam,PF00339,"Arrestin (or S-antigen), N-terminal domain (Arrestin_N)"
+4MGS,CATH,2.60.120.260,Galactose-binding domain-like
+4MGS,ECOD,302908,post-HMGL domain-like
+4OD6,CATH,3.30.1370.110,
+4OD6,ECOD,302874,HTH
+4OD6,Pfam,PF01713,Smr domain (Smr)
+4OX3,CATH,3.30.1380.10,
+4OX3,ECOD,302874,HTH
+4OX3,Pfam,PF02557,D-alanyl-D-alanine carboxypeptidase (VanY)
+4PQ8,CATH,3.80.10.10,Ribonuclease Inhibitor
+4PQ8,ECOD,303183,Enterocin 7A and 7B
+4QT2,CATH,3.10.50.40,
+4QT2,ECOD,303051,Bet v1-like
+4QT2,Pfam,PF00254,FKBP-type peptidyl-prolyl cis-trans isomerase (FKBP_C)
+4QT2,SCOP,54534,FKBP-like
+4WBR,CATH,3.40.30.10,Glutaredoxin
+4WBR,ECOD,303113,Piezo CTL2 domain
+4WBR,Pfam,PF02630,SCO1/SenC (SCO1-SenC)
+4WBR,SCOP,52833,Thioredoxin-like
+4WTP,ECOD,303077,Chlorophyll a-b binding protein
+5E7H,CATH,2.60.40.10,Immunoglobulins
+5E7H,ECOD,303290,MocoBD/DmpA-related
+5E7H,Pfam,PF01833,IPT/TIG domain (TIG)
+5E7H,Pfam,PF18329,Surface glycan-binding protein B xyloglucan binding domain (SGBP_B_XBD)
+5FV5,ECOD,303412,helical bundle domain in reverse transcriptase-like polymerases
+5FV5,Pfam,PF10182,Flo11 domain (Flo11)
+5VML,CATH,3.40.50.720,NAD(P)-binding Rossmann-like Domain
+5VML,ECOD,303449,HAMP domain
+5VML,SCOP,51735,NAD(P)-binding Rossmann-fold domains
+5VNY,ECOD,303710,Rossmann-related
+5VNY,Pfam,PF21528,"Coiled-coil and C2 domain-containing protein 1, DM14 domain (CC2D1A-B_DM14)"
+6EKB,ECOD,303485,Cryptochrome/photolyase FAD-binding domain-related
+6EKB,Pfam,PF25436,BSD2 cysteine rich domain (BSD2_CRD)
+6LJC,CATH,3.40.20.10,Severin
+6LJC,ECOD,303688,Acyl-CoA N-acyltransferases (Nat)
+6SE1,CATH,3.40.50.1110,SGNH hydrolase
+6ZTU,ECOD,303706,putative RnfG subunit of electron transport complex
+6ZTU,Pfam,PF16715,Cyclodipeptide synthase (CDPS)
+7B2A,ECOD,303706,putative RnfG subunit of electron transport complex
+7QRW,ECOD,303706,putative RnfG subunit of electron transport complex
+7QRW,Pfam,PF01436,NHL repeat (NHL)
+7TBR,ECOD,303707,RIFT-related
+7TBR,Pfam,PF04536,TPM domain (TPM_phosphatase)
+7TFQ,CATH,2.60.120.10,Jelly Rolls
+7TFQ,ECOD,303706,putative RnfG subunit of electron transport complex
+7TFQ,Pfam,PF02678,Pirin (Pirin)
+7TFQ,Pfam,PF05726,Pirin C-terminal cupin domain (Pirin_C)
+8A8S,ECOD,303707,RIFT-related
+8A8S,Pfam,PF01282,Ribosomal protein S24e (Ribosomal_S24e)
+8CDS,ECOD,303710,Rossmann-related
+8GQQ,ECOD,303708,RNase A-like
+8GQQ,Pfam,PF00031,Cystatin domain (Cystatin)
+9B86,ECOD,303711,Hypothetical protein YqbG-like
+9B86,Pfam,PF06180,Cobalt chelatase (CbiK) (CbiK)
+9L1R,ECOD,303711,Hypothetical protein YqbG-like
+9N8R,ECOD,303711,Hypothetical protein YqbG-like
+9N8R,Pfam,PF20434,BD-FAE (BD-FAE)
+9UP9,ECOD,303711,Hypothetical protein YqbG-like

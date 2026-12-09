@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+/* Paints one frame of a slide clip on a transparent background, in the lesson's
+   ball-and-stick style. make_clips.py does all the geometry and calls draw().
+   Everything is opaque: a GIF cannot hold half-transparent colour. */
+const OUTLINE = "#4a3b22";
+const canvas = document.getElementById("c"), g = canvas.getContext("2d");
+
+function circle(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); }
+function line(x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+
+const PAINT = {
+  ball({ x, y, r, color }) {
+    /* flat tones, like the slide's drawn molecule: shadow rim, body, highlight.
+       Few colours also keep the GIFs small. */
+    g.save(); circle(x, y, r); g.clip();
+    g.fillStyle = color; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    circle(x - r * .13, y - r * .15, r * .94); g.fillStyle = color; g.fill();
+    circle(x - r * .24, y - r * .27, r * .56); g.fillStyle = "rgba(255,255,255,.2)"; g.fill();
+    circle(x - r * .36, y - r * .39, r * .19); g.fillStyle = "rgba(255,255,255,.75)"; g.fill();
+    g.restore();
+    circle(x, y, r); g.strokeStyle = OUTLINE; g.lineWidth = Math.max(1.6, r * .11); g.stroke();
+  },
+  stick({ x1, y1, x2, y2, w, color, dash, edge }) {
+    g.lineCap = "round";
+    g.setLineDash(dash || []);
+    if (edge) { g.strokeStyle = OUTLINE; g.lineWidth = w + 3.5; line(x1, y1, x2, y2); }
+    g.strokeStyle = color; g.lineWidth = w; line(x1, y1, x2, y2);
+    g.setLineDash([]);
+  },
+  box({ x, y, w, h, fill }) {
+    g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 40);
+    g.fillStyle = fill; g.fill(); g.strokeStyle = OUTLINE; g.lineWidth = 4; g.stroke();
+  },
+  ring({ x, y, r, w, color, dash }) {
+    g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = w; circle(x, y, r); g.stroke(); g.setLineDash([]);
+  },
+  text({ x, y, text, size, color }) {
+    g.font = `700 ${size}px "Segoe UI", Bahnschrift, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineJoin = "round"; g.strokeStyle = OUTLINE; g.lineWidth = size * .14; g.strokeText(text, x, y);
+    g.fillStyle = color; g.fillText(text, x, y);
+  },
+  pill({ x, y, text, size, fill, color, mono }) {
+    g.font = mono ? `700 ${size}px Consolas, "Courier New", monospace` : `700 ${size}px "Segoe UI", Bahnschrift, sans-serif`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const lines = text.split("\n"), wide = Math.max(...lines.map(t => g.measureText(t).width)) + size * 1.1;
+    const high = lines.length * size * 1.18 + size * .55;
+    g.beginPath(); g.roundRect(x - wide / 2, y - high / 2, wide, high, Math.min(high / 2, size * .9));
+    g.fillStyle = fill; g.fill(); g.strokeStyle = OUTLINE; g.lineWidth = 3; g.stroke();
+    g.fillStyle = color;
+    lines.forEach((t, i) => g.fillText(t, x, y + (i - (lines.length - 1) / 2) * size * 1.18 + size * .04));
+  },
+};
+
+function draw(frame) {
+  if (canvas.width !== frame.w || canvas.height !== frame.h) { canvas.width = frame.w; canvas.height = frame.h; }
+  g.clearRect(0, 0, frame.w, frame.h);
+  for (const item of frame.items) PAINT[item.kind](item);        /* already back to front */
+  return canvas.toDataURL("image/png");
+}
+</script>

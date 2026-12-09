@@ -1,0 +1,745 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=19mm,top=18mm,bottom=19mm]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric}
+\usepackage{booktabs,tabularx}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- soft colours ----------
+\definecolor{ink}{HTML}{3D4A5C}
+\definecolor{skyA}{HTML}{CFE6F8}
+\definecolor{mintA}{HTML}{CDEFDD}
+\definecolor{peachA}{HTML}{FCE0C2}
+\definecolor{peachD}{HTML}{F5B36B}
+\definecolor{pinkA}{HTML}{F9D5DF}
+\definecolor{lilacA}{HTML}{E2DAF6}
+\definecolor{cream}{HTML}{FFF8F0}
+\definecolor{soft}{HTML}{8A97A6}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{soft}Protein Gap Lab: the graph database, brick by brick}
+\fancyfoot[C]{\small\color{soft}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlist{itemsep=3pt,topsep=3pt}
+
+\lstdefinelanguage{cypher}{
+  morekeywords={SHOW,CONSTRAINTS,CALL,MATCH,WHERE,RETURN,MERGE,CREATE,ORDER,BY,AS,AND,NOT,DESC,SET,UNWIND,CONSTRAINT,IF,EXISTS,FOR,REQUIRE,UNIQUE,IS,STARTS,WITH},
+  morestring=[b]', morecomment=[l]{//}}
+\lstdefinelanguage{mysql}{
+  morekeywords={SELECT,FROM,JOIN,ON,WHERE,AND,NOT,IN,GROUP,BY,ORDER,AS,CASE,WHEN,THEN,ELSE,END,OR,MIN},
+  morestring=[b]'}
+\lstset{language=cypher,basicstyle=\ttfamily\footnotesize\color{ink},
+  keywordstyle=\color{blue!55!ink}\bfseries,stringstyle=\color{green!40!black},
+  commentstyle=\color{soft},columns=fullflexible,keepspaces=true,upquote=true,
+  showstringspaces=false,breaklines=true,frame=single,frameround=tttt,
+  rulecolor=\color{peachA},backgroundcolor=\color{cream},framesep=6pt,
+  xleftmargin=8pt,xrightmargin=8pt,aboveskip=8pt,belowskip=8pt}
+
+\tikzset{
+  dot/.style={circle,fill=#1,draw=#1!70!ink,line width=1pt,minimum size=17mm,align=center,
+    font=\small\bfseries,text=ink,inner sep=1pt},
+  res/.style={circle,fill=skyA,draw=skyA!60!ink,line width=0.8pt,minimum size=9.5mm,align=center,
+    font=\scriptsize,text=ink,inner sep=0pt},
+  hid/.style={res,fill=peachA,draw=peachD},
+  fam/.style={diamond,aspect=1.6,fill=lilacA,draw=lilacA!60!ink,align=center,font=\scriptsize,
+    text=ink,inner sep=1pt},
+  bead/.style={circle,fill=#1,draw=#1!70!ink,minimum size=5mm,inner sep=0pt},
+  chip/.style={rounded corners=4pt,fill=#1,draw=#1!70!ink,minimum width=22mm,minimum height=6mm,text=ink},
+  say/.style={rounded corners=8pt,fill=#1!55,font=\small,text=ink,align=center,inner sep=6pt},
+  stage/.style={rounded corners=10pt,fill=#1,draw=#1!70!ink,line width=1pt,minimum width=30mm,
+    minimum height=17mm,align=center,text=ink,font=\small},
+  codebox/.style={rounded corners=6pt,fill=#1,font=\ttfamily\large,text=ink,inner sep=7pt},
+  soft arrow/.style={-{Stealth[length=3mm]},line width=1.3pt,draw=ink!50},
+  soft line/.style={line width=1.3pt,draw=ink!50},
+  contact/.style={dashed,line width=1.1pt,draw=blue!45!ink!60},
+  hint/.style={-{Stealth[length=2mm]},densely dotted,line width=1pt,draw=ink!60},
+  tag/.style={font=\scriptsize\ttfamily,fill=white,rounded corners=3pt,text=ink,inner sep=2.5pt},
+  note/.style={font=\scriptsize,text=soft,align=center}
+}
+
+% ---------- building blocks ----------
+\newcounter{brickno}
+\newcommand{\total}{12}
+\newcommand{\brick}[4]{% title, slide, goal, label
+  \clearpage\stepcounter{brickno}\phantomsection\label{#4}%
+  \addcontentsline{toc}{section}{\arabic{brickno}. #1}%
+  \begin{center}\begin{tikzpicture}[x=13.6mm]
+  \foreach \i in {1,...,\total}{%
+    \ifnum\i<\value{brickno}\relax\def\c{mintA}\else
+      \ifnum\i=\value{brickno}\relax\def\c{peachD}\else\def\c{black!7}\fi\fi
+    \node[rounded corners=2pt,fill=\c,minimum width=12.4mm,minimum height=5mm,
+      font=\scriptsize\bfseries,text=ink,inner sep=0pt] at (\i,0) {\i};}
+  \end{tikzpicture}\end{center}
+  \begin{tcolorbox}[colback=skyA!55,colframe=skyA!55,arc=10pt,boxrule=0pt,left=10pt,top=7pt,bottom=7pt]
+  {\Large\bfseries\color{ink} Brick \arabic{brickno}.\ #1}\hfill{\small\color{ink!75} #2}\\[3pt]
+  {\color{ink}\textbf{Goal:} #3}
+  \end{tcolorbox}}
+\newcommand{\bit}[1]{\medskip{\large\bfseries\color{ink}\tikz[baseline=-0.6ex]\fill[peachD,rounded corners=1pt] (0,-0.12) rectangle (0.32,0.12);\ #1}\par}
+\newcommand{\shotfile}[2]{\begin{center}
+  \begin{tcolorbox}[hbox,colback=white,colframe=peachA,arc=8pt,boxrule=1.5pt,left=3pt,right=3pt,top=3pt,bottom=3pt]
+  \includegraphics[width=#2\dimexpr\textwidth-16pt\relax]{#1}\end{tcolorbox}\end{center}}
+\newcommand{\shot}[2]{\shotfile{../outputs/report_screenshots/#1}{#2}}
+\newcommand{\saybox}[1]{\begin{center}\begin{tcolorbox}[colback=lilacA!45,colframe=lilacA,arc=10pt,boxrule=1pt,width=0.96\textwidth]
+  \textbf{Say in the presentation:} ``#1''\end{tcolorbox}\end{center}}
+\newcommand{\remember}[1]{\begin{center}\begin{tcolorbox}[colback=mintA!55,colframe=mintA,arc=10pt,boxrule=1pt,width=0.96\textwidth]
+  \textbf{$\checkmark$ Remember:} #1\end{tcolorbox}\end{center}}
+\newcommand{\qa}[3]{\begin{center}\begin{tcolorbox}[colback=#1!40,colframe=#1,arc=10pt,boxrule=1pt,width=0.96\textwidth]
+  \textbf{#2}\\[3pt]#3\end{tcolorbox}\end{center}}
+
+\begin{document}
+
+% ================= the map =================
+\thispagestyle{empty}
+\begin{center}
+{\Huge\bfseries\color{ink} The graph database,\\[4pt] brick by brick}\\[8pt]
+{\large\color{soft} How Protein Gap Lab stores proteins in Neo4j}\\[6pt]
+{\color{ink}Read from the bottom brick upwards. Each brick uses only the ones under it.}
+\end{center}
+\vfill
+\newcommand{\wall}[5]{% number, y, colour, title, label
+  \node[rounded corners=6pt,fill=#3,draw=#3!70!ink,minimum width=128mm,minimum height=12.4mm,
+    text=ink] at (0,#2) {};
+  \node[anchor=west,text=ink,font=\bfseries] at (-6.1,#2) {#1.\ \ #4};
+  \node[anchor=east,text=ink,font=\small] at (6.1,#2) {page \pageref{#5}};}
+\begin{center}
+\begin{tikzpicture}
+\wall{12}{15.4}{pinkA}{Defending your choices}{b12}
+\wall{11}{14.0}{lilacA}{Asking real questions}{b11}
+\wall{10}{12.6}{lilacA}{Families: a fair test}{b10}
+\wall{9}{11.2}{lilacA}{Missing regions}{b9}
+\wall{8}{9.8}{peachA}{Looking inside}{b8}
+\wall{7}{8.4}{peachA}{Loading the data}{b7}
+\wall{6}{7.0}{peachA}{Creating the database}{b6}
+\wall{5}{5.6}{mintA}{Reading Cypher}{b5}
+\wall{4}{4.2}{mintA}{Our database design}{b4}
+\wall{3}{2.8}{mintA}{From a protein to a graph}{b3}
+\wall{2}{1.4}{skyA}{What is a graph database?}{b2}
+\wall{1}{0}{skyA}{The data we start with}{b1}
+\end{tikzpicture}
+\end{center}
+\begin{center}\small\color{soft}
+blue: the basics \quad green: the idea \quad orange: building it \quad purple: using it \quad pink: explaining it
+\end{center}
+\vfill
+
+% ================= 1 =================
+\brick{The data we start with}{Slide ``Collecting the data''}{know what a protein is and where our data comes from.}{b1}
+
+\bit{A protein is a chain}
+A \textbf{protein} is a chain of small building blocks. Each block is a \textbf{residue}. We keep one 3D point per residue: its central carbon atom, called C$\alpha$.
+\begin{center}
+\begin{tikzpicture}
+\foreach \i/\t in {0/ALA,1/VAL,2/THR,3/SER,4/LEU,5/GLU}{\node[res] (r\i) at (\i*2,{0.5*mod(\i,2)}) {\t};}
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5}{\draw[soft line] (r\a) -- (r\b);}
+\node[say=skyA] at (5,-1.1) {one circle = one residue, the line = the chain};
+\end{tikzpicture}
+\end{center}
+
+\bit{From download to clean files}
+\begin{center}
+\begin{tikzpicture}
+\node[stage=skyA] (a) at (0,0) {Protein Data Bank\\ \scriptsize public structures};
+\node[stage=peachA] (b) at (4.6,0) {100 files\\ \scriptsize downloaded};
+\node[stage=mintA] (c) at (9.2,0) {68 proteins\\ \scriptsize kept after filtering};
+\node[stage=lilacA] (d) at (13.8,0) {\texttt{.npz} files\\ \scriptsize coordinates};
+\foreach \u/\v in {a/b,b/c,c/d}{\draw[soft arrow] (\u) -- (\v);}
+\end{tikzpicture}
+\end{center}
+\shot{06_download_check}{0.62}
+\shot{07_dataset_filtering}{0.70}
+32 proteins were rejected: 29 had missing residues inside the chain and 5 had unusual residue types (one protein can have both problems).
+\saybox{We downloaded 100 proteins from the Protein Data Bank and kept 68 clean ones.}
+\remember{The \texttt{.npz} files are the \textbf{source of truth}. The database is filled from them.}
+
+% ================= 2 =================
+\brick{What is a graph database?}{Slide ``Neighbours matter''}{learn four words: node, relationship, label, property.}{b2}
+
+\bit{NoSQL}
+\textbf{NoSQL} means a database that does not organise everything as tables. A \textbf{graph database} is one kind of NoSQL database. \textbf{Neo4j} is the one we use.
+
+\bit{The same fact in two styles}
+``Two proteins belong to one family.''
+\begin{center}
+\begin{tikzpicture}
+\node[font=\bfseries\color{ink}] at (2.6,2.3) {Tables (SQL)};
+\node[chip=skyA,align=left,minimum width=20mm] (tp) at (0.6,0.8) {\scriptsize\begin{tabular}{l}\textbf{protein}\\1I1N\\1JG4\end{tabular}};
+\node[chip=peachA,align=left] (tm) at (2.8,-0.6) {\scriptsize\begin{tabular}{ll}\multicolumn{2}{l}{\textbf{membership}}\\1I1N & F1\\1JG4 & F1\end{tabular}};
+\node[chip=lilacA,minimum width=18mm] (tf) at (5.0,0.8) {\scriptsize\begin{tabular}{l}\textbf{family}\\F1\end{tabular}};
+\draw[contact] (tp) -- (tm);
+\draw[contact] (tm) -- (tf);
+\node[note] at (2.8,-2.2) {links are matching values,\\ found again by \emph{joining} tables};
+\node[font=\bfseries\color{ink}] at (11.2,2.3) {Graph (Neo4j)};
+\node[dot=skyA] (a) at (8.8,0.9) {1I1N};
+\node[dot=skyA] (b) at (8.8,-1.1) {1JG4};
+\node[fam] (f) at (13.2,-0.1) {PCMT\\family};
+\draw[soft arrow] (a) -- node[tag,sloped] {IN\_FAMILY} (f);
+\draw[soft arrow] (b) -- node[tag,sloped] {IN\_FAMILY} (f);
+\node[note] at (11.2,-2.5) {links are stored as objects,\\ followed directly};
+\end{tikzpicture}
+\end{center}
+
+\bit{The four words}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=skyA,minimum size=26mm] (p) at (0,0) {Protein\\[1pt]\scriptsize\mdseries entry: 1W66\\\scriptsize\mdseries length: 218};
+\node[dot=lilacA,minimum size=26mm] (f) at (8.4,0) {Family\\[1pt]\scriptsize\mdseries name: \dots};
+\draw[soft arrow] (p) -- node[tag] {IN\_FAMILY} (f);
+\node[say=skyA] (l1) at (0,2.6) {\textbf{label}: what kind of thing};
+\draw[hint] (l1) -- (0,0.85);
+\node[say=peachA] (l2) at (-4.6,-0.2) {\textbf{property}:\\ a value stored\\ on it};
+\draw[hint] (l2) -- (-1.2,-0.3);
+\node[say=mintA] (l3) at (4.2,1.7) {\textbf{relationship}:\\ a named, directed link};
+\draw[hint] (l3) -- (4.2,0.3);
+\node[say=pinkA] (l5) at (8.4,-2.4) {\textbf{node}: one thing (a circle)};
+\draw[hint] (l5) -- (f);
+\end{tikzpicture}
+\end{center}
+\remember{\textbf{Node} = circle. \textbf{Relationship} = arrow. \textbf{Label} = its kind. \textbf{Property} = a value on it.}
+
+% ================= 3 =================
+\brick{From a protein to a graph}{Slide ``From protein to graph''}{see how one chain becomes circles and two kinds of arrows.}{b3}
+Take a toy chain of 6 residues folded like a U, on a grid with steps of 3.8~\AA{} (1~\AA{} is one ten-billionth of a metre).
+
+\bit{Step 1: every residue is a node. Step 2: link the chain. Step 3: link close ones.}
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+\foreach \n/\x/\y in {1/0/2.2,2/2.2/2.2,3/4.4/2.2,4/4.4/0,5/2.2/0,6/0/0}{\node[res] (r\n) at (\x,\y) {\textbf{\n}};}
+\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6}{\draw[soft arrow] (r\a) -- (r\b);}
+\draw[contact] (r1) to[bend left=32] (r3);
+\foreach \a/\b in {1/5,1/6,2/4,2/5,2/6,3/5}{\draw[contact] (r\a) -- (r\b);}
+\draw[contact] (r4) to[bend left=32] (r6);
+\node[say=skyA] at (8.0,1.9) {solid arrow: \texttt{NEXT}\\ the order of the chain};
+\node[say=lilacA] at (8.0,0.3) {dashed line: \texttt{CONTACT}\\ close in 3D space};
+\end{tikzpicture}
+\end{center}
+
+\bit{The contact rule}
+Add \texttt{CONTACT} if two residues are \textbf{closer than 8~\AA{}} and are \textbf{not direct neighbours} in the chain.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\p/\d/\c/\w in {0/{1 and 6}/{3.8 \AA}/mintA/contact,3.6/{1 and 5}/{5.4 \AA}/mintA/contact,
+  7.2/{1 and 3}/{7.6 \AA}/mintA/contact,10.8/{1 and 4}/{8.5 \AA}/pinkA/{no contact}}{
+  \node[stage=\c] at (\x,0) {\textbf{\p}\\ \d\\ \scriptsize \w};}
+\end{tikzpicture}
+\end{center}
+\saybox{Each residue is a node, joined by two relationships: the chain order, and closeness in 3D.}
+\remember{\texttt{NEXT} keeps the sequence. \texttt{CONTACT} captures the fold.}
+
+% ================= 4 =================
+\brick{Our database design}{Slide ``Our Neo4j database''}{know the five kinds of nodes and the six kinds of arrows.}{b4}
+
+\bit{Add the pieces one at a time}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=skyA] (p1) at (0,0) {Protein};
+\node[dot=peachA] (r1) at (4.6,0) {Residue};
+\draw[soft arrow] (p1) -- node[tag] {HAS\_RESIDUE} (r1);
+\node[say=skyA] at (10.6,0) {a protein owns its residues,\\ which are linked by \texttt{NEXT} and \texttt{CONTACT}};
+\node[dot=mintA] (g) at (0,-2.1) {Gap};
+\node[dot=peachA] (r2) at (4.6,-2.1) {Residue};
+\draw[soft arrow] (g) -- node[tag] {HIDES} (r2);
+\node[say=mintA] at (10.6,-2.1) {a missing region\\ (brick 9)};
+\node[dot=pinkA] (run) at (0,-4.2) {Run};
+\node[dot=mintA] (g2) at (4.6,-4.2) {Gap};
+\draw[soft arrow] (run) -- node[tag] {SCORED} (g2);
+\node[say=pinkA] at (10.6,-4.2) {a method tried to rebuild it,\\ the score is on the arrow};
+\node[dot=skyA] (p2) at (0,-6.3) {Protein};
+\node[dot=lilacA] (f) at (4.6,-6.3) {Family};
+\draw[soft arrow] (p2) -- node[tag] {IN\_FAMILY} (f);
+\node[say=lilacA] at (10.6,-6.3) {related proteins\\ (brick 10)};
+\end{tikzpicture}
+\end{center}
+
+\bit{All together}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=lilacA] (fam) at (0,2.4) {Family};
+\node[dot=skyA] (pro) at (0,0) {Protein};
+\node[dot=peachA] (res) at (8,0) {Residue};
+\node[dot=mintA] (gap) at (8,-2.7) {Gap};
+\node[dot=pinkA] (run) at (0,-2.7) {Run};
+\draw[soft arrow] (pro) -- node[tag] {IN\_FAMILY} (fam);
+\draw[soft arrow] (pro) -- node[tag] {HAS\_RESIDUE} (res);
+\draw[soft arrow] (res.north) .. controls +(-0.4,1.7) and +(1.6,1.3) .. node[tag,above] {NEXT} (res.north east);
+\draw[soft arrow] (res.east) .. controls +(2.4,0.6) and +(2.4,-1.4) .. node[tag,right] {CONTACT} (res.south east);
+\draw[soft arrow] (gap) -- node[tag] {HIDES} (res);
+\draw[soft arrow] (run) -- node[tag] {SCORED} (gap);
+\end{tikzpicture}
+\end{center}
+\begin{center}\footnotesize
+\begin{tabular}{lr@{\hskip 16mm}lr}
+\toprule
+\textbf{Nodes} & \textbf{Count} & \textbf{Relationships} & \textbf{Count}\\\midrule
+\texttt{Protein} & 68 & \texttt{HAS\_RESIDUE} & 11,519\\
+\texttt{Residue} & 11,519 & \texttt{NEXT} & 11,451\\
+\texttt{Family} & 172 & \texttt{CONTACT} & 45,097\\
+\texttt{Gap} & 4,080 & \texttt{IN\_FAMILY} & 199\\
+\texttt{Run} & 5 & \texttt{HIDES} & 32,640\\
+ & & \texttt{SCORED} & 9,420\\\bottomrule
+\end{tabular}
+\end{center}
+\remember{Five node types: \textbf{Protein, Residue, Gap, Run, Family}.}
+
+% ---------- what each node holds ----------
+\newpage
+\bit{What is written on each node}
+Think of every node as a \textbf{card}. Each line on the card is a \textbf{property}: a name and its value. (Groups and splits are explained in brick 10, gaps and runs in brick 9.)
+\newcommand{\datacard}[3]{\begin{tcolorbox}[colback=#1!35,colframe=#1,arc=9pt,boxrule=1pt,
+  left=8pt,right=8pt,top=2pt,bottom=2pt,toptitle=1pt,bottomtitle=1pt,before skip=5pt,after skip=0pt,
+  colbacktitle=#1,coltitle=ink,fonttitle=\bfseries,title={#2}]\small
+  \begin{tabularx}{\linewidth}{@{}>{\ttfamily}p{40mm}X@{}}#3\end{tabularx}\end{tcolorbox}}
+\datacard{skyA}{Protein}{
+entry & its 4-character code, for example 1W66\\
+resolution & how sharp the experiment was, in \AA{} (smaller is sharper)\\
+length & number of residues\\
+split & training, validation or test\\
+group & the number of its family group\\}
+\datacard{peachA}{Residue}{
+key & unique identifier\\
+index & position in our files, counted from 0\\
+seq\_id & residue number in the original structure file\\
+aa & amino acid type, for example SER\\
+x, y, z & its position in 3D\\}
+\datacard{lilacA}{Family}{
+key & unique identifier\\
+source & the catalogue: Pfam, CATH, ECOD or SCOP\\
+id, name & its code and name in that catalogue\\}
+\datacard{mintA}{Gap}{
+key & unique identifier, for example 1W66:8:183\\
+entry & which protein\\
+length & how many residues are hidden\\
+start\_index & where it starts, counted from 0\\}
+\datacard{pinkA}{Run}{
+method & the method's name\\
+name & a copy of the method, added so circles are labelled\\
+model, seed & AI runs only: which model, which training try\\
+checkpoint\_step & AI runs only: which saved training step\\}
+
+\bit{Two relationships carry data too}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=peachA] (a) at (0,0) {Residue};
+\node[dot=peachA] (b) at (9,0) {Residue};
+\draw[soft arrow] (a) -- node[say=peachA,fill=cream,draw=peachD] {\texttt{\bfseries CONTACT}\\ \texttt{distance} in \AA\\ \texttt{seq\_sep}: steps apart in the chain\\ \texttt{cutoff}: the 8 \AA{} limit} (b);
+\node[dot=pinkA] (r) at (0,-2.7) {Run};
+\node[dot=mintA] (g) at (9,-2.7) {Gap};
+\draw[soft arrow] (r) -- node[say=pinkA,fill=cream,draw=pinkA] {\texttt{\bfseries SCORED}\\ \texttt{rmsd}: position error\\ \texttt{spacing\_error}: how far neighbour\\ spacing is from the usual 3.8 \AA} (g);
+\end{tikzpicture}
+\end{center}
+\texttt{HAS\_RESIDUE}, \texttt{NEXT}, \texttt{IN\_FAMILY} and \texttt{HIDES} carry no data: the link itself is the information.
+\remember{A property can sit on a \textbf{node} or on a \textbf{relationship}.}
+
+% ================= 5 =================
+\brick{Reading Cypher}{Needed for slides 11 to 15}{read a query before running one.}{b5}
+A \textbf{query} is a question for the database, written in \textbf{Cypher}. You \emph{draw your question with keyboard characters}.
+
+\bit{Brackets become drawings}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=skyA] (a) at (0,0) {a};
+\node[dot=mintA] (b) at (7,0) {b};
+\draw[soft arrow] (a) -- node[tag] {NEXT} (b);
+\node[codebox=skyA] (ca) at (0,-1.85) {(a)};
+\node[codebox=lilacA] (cr) at (3.5,-1.85) {-[:NEXT]->};
+\node[codebox=mintA] (cb) at (7,-1.85) {(b)};
+\foreach \u/\v in {ca/a,cr/{3.5,-0.35},cb/b}{\draw[hint] (\u) -- (\v);}
+\node[say=skyA] at (0,-2.95) {round brackets\\ = a \textbf{node}};
+\node[say=lilacA] at (3.5,-2.95) {square brackets\\ = a \textbf{relationship}};
+\node[say=mintA] at (7,-2.95) {another node};
+\end{tikzpicture}
+\end{center}
+
+\bit{Details inside the brackets}
+\begin{center}
+\begin{tikzpicture}
+\node[codebox=peachA] (q) at (0,0) {(g:Gap \{key: \textquotesingle 1W66:8:183\textquotesingle\})};
+\node[say=peachA] (n) at (-5,-1.7) {\texttt{g}\\ a \textbf{nickname}\\ you choose};
+\node[say=pinkA] (l) at (0,-1.7) {\texttt{:Gap}\\ the \textbf{label}};
+\node[say=mintA] (p) at (5,-1.7) {\texttt{\{key: \dots\}}\\ a \textbf{property}:\\ which one exactly};
+\draw[hint] (n.north) -- (-2.9,-0.4);
+\draw[hint] (l.north) -- (-1.9,-0.4);
+\draw[hint] (p.north) -- (1.4,-0.4);
+\end{tikzpicture}
+\end{center}
+
+\bit{Three steps}
+\begin{center}
+\begin{tikzpicture}
+\node[stage=skyA] (m) at (0,0) {\textbf{MATCH}\\ find this drawing};
+\node[stage=peachA] (w) at (5,0) {\textbf{WHERE}\\ keep only some};
+\node[stage=mintA] (r) at (10,0) {\textbf{RETURN}\\ show me these};
+\draw[soft arrow] (m) -- (w);
+\draw[soft arrow] (w) -- (r);
+\foreach \x/\y in {-1.1/-1.5,-0.3/-1.9,0.5/-1.4,1.1/-1.9,0/-2.4}{\node[bead=skyA] at (\x,\y) {};}
+\foreach \x/\y in {4.4/-1.5,5.4/-1.9,4.9/-2.4}{\node[bead=peachA] at (\x,\y) {};}
+\foreach \y in {-1.45,-1.95,-2.45}{\node[chip=mintA] at (10,\y) {};}
+\end{tikzpicture}
+\end{center}
+
+\bit{Small words you will meet}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.86cm]
+\foreach \x/\y/\c/\w/\m in {
+ 0/0/skyA/{CALL, SHOW}/{run a ready command,\\ list information},
+ 5.4/0/peachA/{MERGE}/{find it,\\ or create it},
+ 10.8/0/mintA/{SET}/{write a value},
+ 0/-2.1/lilacA/{UNWIND}/{take a list\\ one item at a time},
+ 5.4/-2.1/pinkA/{ORDER BY}/{sort\\ (DESC = biggest first)},
+ 10.8/-2.1/skyA/{AS}/{rename a column},
+ 0/-4.2/peachA/{count, min, avg}/{count, smallest,\\ average},
+ 5.4/-4.2/mintA/{<>\ \ >=\ \ NOT}/{different, at least,\\ the opposite},
+ 10.8/-4.2/lilacA/{|}/{means ``or''}}{
+ \node[stage=\c,minimum width=47mm,minimum height=14mm] at (\x,\y) {\texttt{\bfseries\w}\\ \scriptsize\begin{tabular}{@{}c@{}}\m\end{tabular}};}
+\end{tikzpicture}
+\end{center}
+\remember{Read a query as a sentence: \emph{find this drawing, keep some, show these.}}
+
+% ================= 6 =================
+\brick{Creating the database}{Slide ``Creating the database''}{make an empty database and protect it from duplicates.}{b6}
+
+\bit{Step 1: create and start an instance}
+In \textbf{Neo4j Desktop} we made a local instance called \textbf{protein}. Green \textbf{RUNNING} means it is ready; Python and the Query tab connect to it at \texttt{neo4j://127.0.0.1:7687}.
+\shot{56_neo4j_instance_running}{0.86}
+
+\bit{Step 2: add uniqueness rules}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=mintA] (a) at (0,0) {1W66};
+\node[say=mintA] at (0,-1.35) {saved $\checkmark$};
+\node[dot=pinkA,dashed] (b) at (5.4,0) {1W66};
+\node[say=pinkA] at (5.4,-1.35) {same identifier: refused};
+\draw[soft arrow,dashed] (b) -- node[tag] {not allowed} (a);
+\end{tikzpicture}
+\end{center}
+The loading scripts create the rules, with commands like this:
+\begin{lstlisting}
+CREATE CONSTRAINT residue_key IF NOT EXISTS   // make a rule named residue_key
+FOR (r:Residue) REQUIRE r.key IS UNIQUE       // no two residues share a key
+\end{lstlisting}
+A rule also makes searching by that identifier fast.
+
+\bit{Step 3: check the rules}
+\begin{lstlisting}
+SHOW CONSTRAINTS;      // show me the rules
+\end{lstlisting}
+Five rows: one rule for each node type.
+\shot{57_neo4j_constraints}{0.74}
+\saybox{We created our database in Neo4j and added five rules, so the same item cannot be saved twice.}
+\remember{First an instance, then rules. Rules stop duplicates.}
+
+% ================= 7 =================
+\brick{Loading the data}{Slide ``Loading the data''}{understand how Python put our files into Neo4j.}{b7}
+
+\bit{Four scripts, in this order}
+\begin{center}
+\begin{tikzpicture}[every node/.style={}]
+\foreach \x/\c/\n/\s/\w in {0/skyA/1/{load\_neo4j.py}/{proteins, residues,\\ NEXT, CONTACT},
+ 4.4/mintA/2/{load\_results.py}/{gaps, HIDES,\\ simple methods},
+ 8.8/lilacA/3/{load\_families.py}/{families,\\ the split},
+ 13.2/pinkA/4/{load\_gnn\_results.py}/{the AI model's\\ scores}}{
+ \node[stage=\c,minimum width=39mm] (s\n) at (\x,0) {\textbf{\n}\\ \scriptsize\texttt{\s}\\ \scriptsize\begin{tabular}{@{}c@{}}\w\end{tabular}};}
+\foreach \a/\b in {1/2,2/3,3/4}{\draw[soft arrow] (s\a) -- (s\b);}
+\end{tikzpicture}
+\end{center}
+The first one is run with \texttt{-{}-all}. Each asks for the password at a hidden prompt.
+
+\bit{How one query loads a whole list}
+\begin{center}
+\begin{tikzpicture}
+\node[say=lilacA] at (0,1.5) {\texttt{\$rows}: the list};
+\foreach \y/\t in {0.6/residue 1,-0.15/residue 2,-0.9/residue 3}{\node[chip=lilacA,minimum width=26mm] at (0,\y) {\footnotesize \t};}
+\node[stage=peachA] (u) at (4.6,-0.15) {\textbf{UNWIND}\\ one at a time};
+\node[stage=skyA] (m) at (8.8,-0.15) {\textbf{MERGE}\\ find or create};
+\node[dot=mintA] (r) at (12.8,-0.15) {res.};
+\node[dot=pinkA] (p) at (12.8,2.0) {protein};
+\draw[soft arrow] (1.5,-0.15) -- (u);
+\draw[soft arrow] (u) -- (m);
+\draw[soft arrow] (m) -- (r);
+\draw[soft arrow] (p) -- (r);
+\end{tikzpicture}
+\end{center}
+\begin{lstlisting}
+MATCH (p:Protein {entry: $entry})      // find the protein
+UNWIND $rows AS row                    // one item of the list at a time
+MERGE (r:Residue {key: row.key})       // find or create the residue
+SET r.index = row.index, r.seq_id = row.seq_id, r.aa = row.aa,
+    r.x = row.x, r.y = row.y, r.z = row.z       // write its values
+MERGE (p)-[:HAS_RESIDUE]->(r)          // link protein to residue
+\end{lstlisting}
+\texttt{\$entry} and \texttt{\$rows} are \textbf{parameters}: blanks that Python fills in.
+
+\bit{Why MERGE and not CREATE}
+\begin{center}
+\begin{tikzpicture}
+\node[say=pinkA] (c) at (0,0) {\texttt{CREATE} run twice};
+\node[dot=pinkA,minimum size=11mm] (c1) at (3.0,0) {1W66}; \node[dot=pinkA,minimum size=11mm] (c2) at (4.4,0) {1W66};
+\draw[soft arrow] (c) -- (c1);
+\node[note] at (3.7,-0.95) {a copy (our rules would refuse it)};
+\node[say=mintA] (m) at (9.0,0) {\texttt{MERGE} run twice};
+\node[dot=mintA,minimum size=11mm] (m1) at (12.3,0) {1W66};
+\draw[soft arrow] (m) -- (m1);
+\node[note] at (12.0,-0.95) {still one node};
+\end{tikzpicture}
+\end{center}
+
+
+\newpage
+\bit{Did everything arrive?}
+We compared the counts in the database with the counts computed from the files. Every line says \texttt{match}.
+\shot{54_neo4j_check_counts}{0.66}
+The last script also checks the model's average errors:
+\shot{53_neo4j_model_scores_loaded}{0.58}
+\saybox{We used Python and Cypher queries to put the data into Neo4j. Then we checked the numbers, and they all matched.}
+\remember{Python prepares the rows, Cypher writes them, then we count. Running a script twice is safe.}
+
+% ================= 8 =================
+\brick{Looking inside}{Slide ``Inside Neo4j''}{run your first four queries and read the answers.}{b8}
+
+\bit{Question 1: how many of each?}
+\begin{lstlisting}
+MATCH (n)                          // every node
+RETURN labels(n)[0] AS label,      // its type  ([0] = the first label)
+       count(*) AS nodes           // how many of that type
+ORDER BY nodes DESC;               // biggest number first
+\end{lstlisting}
+\shot{59_neo4j_node_counts}{0.86}
+
+\bit{Question 2: what is the design?}
+\begin{lstlisting}
+CALL db.schema.visualization();    // run a ready-made command
+\end{lstlisting}
+It draws one circle per \emph{type}, not per protein. Compare it with brick 4.
+\shot{58_neo4j_schema}{0.86}
+
+
+\newpage
+\bit{Question 3: show me one protein}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=skyA] (a) at (0,0) {a};
+\node[dot=skyA] (b) at (7,0) {b};
+\draw[soft arrow] (a) to[bend left=22] node[tag] {NEXT} (b);
+\draw[soft arrow] (a) to[bend right=22] node[tag] {or CONTACT} (b);
+\node[say=peachA] at (-3.4,0) {only keys starting\\ with \texttt{1TVQ:}};
+\end{tikzpicture}
+\end{center}
+\begin{lstlisting}
+MATCH (a:Residue)-[link:NEXT|CONTACT]->(b:Residue)   // | means "or"
+WHERE a.key STARTS WITH '1TVQ:'                      // only this protein
+RETURN a, link, b                                    // draw all three
+\end{lstlisting}
+\textbf{125 residues}, 124 \texttt{NEXT} and 460 \texttt{CONTACT}.
+\shotfile{figures/protein_graph}{0.56}
+
+\bit{Question 4: what is written on a node?}
+\begin{lstlisting}
+MATCH (n:Protein)                  // change Protein to any node type
+RETURN properties(n) LIMIT 1;      // show the card of one node
+\end{lstlisting}
+It shows the properties listed on the cards in brick 4.
+\saybox{This is our data inside Neo4j: one protein as a graph, the database design, and how many we have of each.}
+\remember{Table answers count things. Graph answers draw them.}
+
+% ================= 9 =================
+\brick{Missing regions}{Slide ``Missing regions and families''}{hide part of a protein without deleting it, and score the guesses.}{b9}
+
+\bit{Hide, do not delete}
+We hide residues whose true positions we know, so that we can check a guess.
+\begin{center}
+\begin{tikzpicture}
+\node[font=\bfseries\color{ink}] at (2.7,3.9) {In Neo4j: truth is kept};
+\node[res] (a) at (0,0) {A}; \node[res] (b) at (5.4,0) {B};
+\node[hid] (h1) at (0.8,1.15) {1}; \node[hid] (h2) at (1.95,1.9) {2};
+\node[hid] (h3) at (3.45,1.9) {3}; \node[hid] (h4) at (4.6,1.15) {4};
+\node[res] (c) at (2.7,3.0) {C}; \node[res] (d) at (2.7,-1.2) {D};
+\foreach \u/\v in {a/h1,h1/h2,h2/h3,h3/h4,h4/b}{\draw[soft line] (\u) -- (\v);}
+\draw[contact] (c) -- (h2); \draw[contact] (c) -- (h3);
+\node[note] at (2.7,0.5) {true positions,\\ marked by a \texttt{Gap}};
+\begin{scope}[xshift=76mm]
+\node[font=\bfseries\color{ink}] at (3.4,3.9) {Given to the model: truth erased};
+\node[res] (a2) at (0,0) {A}; \node[res] (b2) at (6.8,0) {B};
+\foreach \k/\x in {1/1.36,2/2.72,3/4.08,4/5.44}{\node[res,dashed,fill=white] (g\k) at (\x,0) {\k?};}
+\node[res] (c2) at (3.4,3.0) {C}; \node[res] (d2) at (3.4,-1.2) {D};
+\foreach \u/\v in {a2/g1,g1/g2,g2/g3,g3/g4,g4/b2}{\draw[soft line] (\u) -- (\v);}
+\draw[contact] (g2) -- (d2); \draw[contact] (g3) -- (d2);
+\node[note] at (3.4,1.35) {guesses start on a straight line,\\ contacts come from the guesses};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+The model \textbf{does not read Neo4j}: it builds its own graph in Python from the coordinate files, after erasing the hidden positions. Reading the true contacts would be reading the answer (\textbf{data leakage}). We tested it: replacing the true hidden positions with random numbers does not change the model's output.
+
+\bit{See one gap in the database}
+The key \texttt{1W66:8:183} means: protein 1W66, 8 hidden residues, starting at position 183 counted from 0.
+\begin{lstlisting}
+MATCH (run:Run)-[s:SCORED]->(g:Gap {key: '1W66:8:183'})-[h:HIDES]->(r:Residue)
+RETURN run, s, g, h, r;
+\end{lstlisting}
+\shot{60_neo4j_gap_runs_graph}{0.86}
+The line under the picture says 40 records: each of the 5 runs is combined with each of the 8 residues. (We once ran \texttt{MATCH (run:Run) SET run.name = run.method;} so the circles show method names.)
+
+\bit{How good is a guess? RMSD}
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\y in {0/0,2.2/0.5,4.4/0}{\node[res,fill=mintA] (t) at (\x,\y) {true};
+  \node[res,fill=pinkA] (q) at (\x+0.4,\y-1.5) {guess};
+  \draw[contact] (t) -- (q);}
+\node[say=skyA] at (9.4,-0.5) {measure each distance, square them,\\ average, take the square root\\ \textbf{smaller is better}};
+\end{tikzpicture}
+\end{center}
+\[
+\mathrm{RMSD}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}\lVert \hat{x}_i-x_i\rVert^{2}}
+\]
+On this gap: straight line 5.21~\AA{}, geometry repair 5.02~\AA{}, graph model (seed 0) 2.83~\AA{}.
+\saybox{The gap hides eight residues, and each method has a score on it.}
+\remember{A \texttt{Gap} marks hidden residues. A \texttt{SCORED} arrow stores how wrong a method was.}
+
+% ================= 10 =================
+\brick{Families: a fair test}{Slide ``Missing regions and families''}{keep related proteins from leaking between training and testing.}{b10}
+
+\bit{The problem}
+Related proteins often look alike. If one trains the model and its relative tests it, the score looks too good.
+
+\bit{The solution: groups}
+Proteins that share any family label are put in one \textbf{group}.
+\begin{center}
+\begin{tikzpicture}[x=1.05cm]
+\node[fam] (pc) at (0,0) {PCMT};
+\node[dot=skyA,minimum size=12mm] (p1) at (1.9,1.25) {1I1N}; \node[dot=skyA,minimum size=12mm] (p2) at (1.9,-1.25) {1JG4};
+\node[fam] (vp) at (3.8,0) {VP39};
+\node[dot=skyA,minimum size=12mm] (p3) at (5.6,0) {3DXY};
+\node[fam] (ht) at (7.5,0) {HTH};
+\node[dot=skyA,minimum size=12mm] (p4) at (9.4,1.25) {2D58}; \node[dot=skyA,minimum size=12mm] (p5) at (9.4,-1.25) {2I6M};
+\node[dot=skyA,minimum size=12mm] (p6) at (11.2,0) {2ZTX};
+\node[fam] (tr) at (13.1,0) {Trypsin-\\like};
+\node[dot=skyA,minimum size=12mm] (p7) at (14.9,0) {3SU2};
+\foreach \u/\v in {p1/pc,p2/pc,p1/vp,p2/vp,p3/vp,p3/ht,p4/ht,p5/ht,p6/ht,p6/tr,p7/tr}{\draw[soft arrow] (\u) -- (\v);}
+\end{tikzpicture}\\
+{\small\color{soft}The largest group: seven connected proteins (some links not drawn). All go to training.}
+\end{center}
+Then each whole group goes to one part:
+\begin{center}
+\begin{tikzpicture}
+\node[stage=skyA,minimum width=40mm] at (0,0) {\textbf{Training}: 54\\ \scriptsize the model learns here};
+\node[stage=mintA,minimum width=40mm] at (4.8,0) {\textbf{Validation}: 7\\ \scriptsize choose which version to keep};
+\node[stage=peachA,minimum width=40mm] at (9.6,0) {\textbf{Test}: 7\\ \scriptsize still unopened};
+\end{tikzpicture}
+\end{center}
+\shot{25_data_split}{0.52}
+
+\bit{Check it with one query}
+We search for a \textbf{mistake}: two related proteins in different parts.
+\begin{center}
+\begin{tikzpicture}
+\node[dot=skyA] (a) at (0,0) {a\\train};
+\node[dot=lilacA] (f) at (5,0) {family};
+\node[dot=pinkA] (b) at (10,0) {b\\test};
+\draw[soft arrow] (a) -- node[tag] {IN\_FAMILY} (f);
+\draw[soft arrow] (b) -- node[tag] {IN\_FAMILY} (f);
+\node[say=pinkA] at (5,-1.5) {this drawing would be a problem};
+\end{tikzpicture}
+\end{center}
+\begin{lstlisting}
+MATCH (a:Protein)-[:IN_FAMILY]->(f:Family)<-[:IN_FAMILY]-(b:Protein)
+WHERE a.split <> b.split              // <> means "is different from"
+RETURN f.name, a.entry, b.entry;
+\end{lstlisting}
+\shot{62_neo4j_family_leak_check}{0.84}
+\textbf{No records} is the good answer.
+
+\textbf{Honest limit:} no family label is shared between the parts, but 5 of the 7 validation proteins have a broadly similar 3D shape to some training protein. So the results do not prove the model works on completely new shapes.
+\saybox{We searched for a family shared between training and testing, and found none.}
+\remember{Groups stay together. The leak query must return nothing.}
+
+% ================= 11 =================
+\brick{Asking real questions}{Slide ``Asking the database''}{use everything so far to answer two bigger questions.}{b11}
+
+\bit{Question A: what surrounds a missing region?}
+\begin{center}
+\begin{tikzpicture}
+\node[dot=mintA] (g) at (0,0) {Gap};
+\node[dot=peachA] (h) at (4.6,0) {h\\hidden};
+\node[dot=skyA] (n) at (9.8,0) {n\\known};
+\draw[soft arrow] (g) -- node[tag] {HIDES} (h);
+\draw[soft line] (h) -- node[tag] {CONTACT} (n);
+\draw[soft arrow,dashed] (g) to[bend left=32] node[tag] {NOT hidden by it} (n);
+\node[say=lilacA] at (7.2,-1.4) {at least 5 steps apart\\ along the chain};
+\end{tikzpicture}
+\end{center}
+\begin{lstlisting}
+MATCH (g:Gap {key: '1W66:8:183'})-[:HIDES]->(h)-[c:CONTACT]-(n)
+WHERE c.seq_sep >= 5 AND NOT (g)-[:HIDES]->(n)
+RETURN n.seq_id AS residue, n.aa AS type,
+       round(min(c.distance), 1) AS closest   // shortest distance, 1 decimal
+ORDER BY closest;                             // nearest first
+\end{lstlisting}
+The \texttt{CONTACT} line has no arrow head: each contact is stored once, so we accept either direction. Result: \textbf{18 residues}. This uses true positions: fine for analysis, never as model input.
+\shot{61_neo4j_gap_neighbours}{0.74}
+
+\bit{Question B: which method is best?}
+\begin{lstlisting}
+MATCH (run:Run)-[s:SCORED]->(g:Gap)
+MATCH (p:Protein {entry: g.entry}) WHERE p.split = 'validation'
+RETURN g.length AS hidden, run.method AS method,
+       round(avg(s.rmsd), 2) AS mean_rmsd     // average error
+ORDER BY hidden, method
+\end{lstlisting}
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+Mean error in \AA{} (validation) & 4 hidden & 8 hidden & 12 hidden\\\midrule
+straight line & 3.17 & 5.10 & 7.62\\
+geometry repair & 3.59 & 5.53 & 7.75\\\midrule
+graph model, seed 0 & 1.99 & 2.85 & 4.38\\
+graph model, seed 1 & 1.94 & 2.86 & 4.38\\
+graph model, seed 2 & 1.96 & 2.83 & 4.42\\
+\bottomrule
+\end{tabular}\\[3pt]
+{\color{soft}(The query lists these as rows; here they are arranged in columns.)}
+\end{center}
+\saybox{The database finds the known residues that are close to the missing region.}
+\remember{A longer pattern answers a bigger question. The words stay the same.}
+
+% ================= 12 =================
+\brick{Defending your choices}{For the teacher's questions}{say honestly why a graph database, and answer questions.}{b12}
+
+\bit{The same question in SQL}
+Question A in a table database needs joins, both directions of each contact, and a sub-query:
+\begin{lstlisting}[language=mysql,basicstyle=\ttfamily\scriptsize\color{ink}]
+SELECT n.seq_id, n.aa, MIN(c.distance)
+FROM gap_hides h
+JOIN contact c ON c.residue_a = h.residue OR c.residue_b = h.residue
+JOIN residue n ON n.id = CASE WHEN c.residue_a = h.residue THEN c.residue_b ELSE c.residue_a END
+WHERE h.gap = '1W66:8:183' AND c.seq_sep >= 5
+  AND n.id NOT IN (SELECT residue FROM gap_hides WHERE gap = '1W66:8:183')
+GROUP BY n.seq_id, n.aa ORDER BY MIN(c.distance);
+\end{lstlisting}
+\qa{mintA}{We can say}{Relationship questions are short to write and read. Families, contacts, gaps and scores are connected in one place. The leak check is one query.}
+\qa{pinkA}{We should not say}{That Neo4j is required, that SQL could not do it, that it makes the AI more accurate, or that it is faster for data this small.}
+
+\bit{Questions you may be asked}
+\qa{skyA}{Why is this NoSQL?}{The data is stored as nodes and relationships with properties, not as relational tables.}
+\qa{skyA}{How did the data get into Neo4j?}{Python scripts read our files and sent Cypher queries through the official Neo4j driver, then compared the counts.}
+\qa{mintA}{What is the difference between MATCH and MERGE?}{\texttt{MATCH} only searches. \texttt{MERGE} searches and creates what is missing.}
+\qa{peachA}{Where are properties stored?}{On nodes (a residue's coordinates) and on relationships (a contact's distance, a score's error).}
+\qa{lilacA}{Did Neo4j compute the contacts?}{No. Python computed distances, scores and groups. Neo4j stores them and answers questions about how they are connected.}
+\qa{lilacA}{Does the neural network use Neo4j?}{No. It builds its graph in Python from the coordinate files.}
+\qa{pinkA}{If a region is really missing, how do you know the right answer?}{We hide regions of known structures on purpose. For a region that experiments really missed, there are no true positions to compare with.}
+\qa{peachA}{Is storing contacts necessary?}{Not for the model: contacts are quick to compute and depend on the 8~\AA{} cutoff. We store them so we can query neighbourhoods.}
+\qa{peachA}{How would it scale?}{3,000 proteins would mean about 2 million contacts, a modest size for Neo4j. For the whole Protein Data Bank (over 100 million contacts) we would decide whether to store or compute them.}
+
+\end{document}
