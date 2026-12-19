@@ -10,3 +10,10 @@ presentation/*.aux
 presentation/*.log
 presentation/*.out
 .env
+
+# presentation and teaching material (kept on the PC, not part of the project)
+slides/
+lesson/
+presentation/
+PROGRESS.md
+outputs/report_screenshots/52_slide_clip_still.png

@@ -157,7 +157,7 @@ python src/check_live_db.py --neo4j
 
 Each loader uses `UNWIND` and `MERGE`, so it is safe to run again, and ends by comparing the stored counts with the files. Add `--dry-run` to see what would be sent without touching the database.
 
-**Example queries** are in [`presentation/nosql_queries.cypher`](presentation/nosql_queries.cypher). For instance, the residues that surround one hidden region:
+**Example queries** are in [`docs/neo4j_queries.cypher`](docs/neo4j_queries.cypher). For instance, the residues that surround one hidden region:
 
 ```cypher
 MATCH (g:Gap {key: '1W66:8:183'})-[:HIDES]->(h)-[c:CONTACT]-(n)
@@ -165,8 +165,6 @@ WHERE c.seq_sep >= 5 AND NOT (g)-[:HIDES]->(n)
 RETURN n.seq_id AS residue, n.aa AS type, round(min(c.distance), 1) AS closest
 ORDER BY closest;
 ```
-
-A beginner's guide to the database, with drawings, is in [`presentation/nosql_guide.pdf`](presentation/nosql_guide.pdf).
 
 ## Rebuild everything from scratch
 
@@ -204,9 +202,7 @@ app/            the interface (HTML, CSS, JavaScript)
 src/            all Python scripts
 data/           downloaded files, clean coordinates, families, split
 outputs/runs/   the three trained models, their logs and scores
-presentation/   Neo4j guide (PDF), queries, scripts
-lesson/         an interactive page on the biology behind the problem
-docs/images/    screenshots for this README
+docs/            example Neo4j queries and the screenshots for this README
 ```
 
 ## Limits
