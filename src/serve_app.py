@@ -31,7 +31,10 @@ from load_neo4j import USER
 ROOT = Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 RUNS = ROOT / "outputs" / "runs"
-PORT = 8765
+# KINTSUGI_PUBLIC=1 is for the read-only hosted demo: listen on all addresses and
+# accept any host name. Never set it on your own computer.
+PUBLIC = os.environ.get("KINTSUGI_PUBLIC") == "1"
+PORT = int(os.environ.get("PORT", "8765")) if PUBLIC else 8765
 HOSTS = (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
 FILES = {"/": ("index.html", "text/html"), "/style.css": ("style.css", "text/css")}
 FILES.update({f"/{name}.js": (f"{name}.js", "text/javascript") for name in
@@ -153,7 +156,7 @@ class Interface(BaseHTTPRequestHandler):
 
     def do_GET(self):
         # refuse requests addressed to any other host name (DNS rebinding)
-        if self.headers.get("Host") not in HOSTS:
+        if not PUBLIC and self.headers.get("Host") not in HOSTS:
             return self.send_error(403)
         url = urlparse(self.path)
         if url.path in FILES:                               # only these files
@@ -203,7 +206,7 @@ def main(options):
     if set(options) - {"--neo4j"}:
         sys.exit(__doc__)
     try:                                    # first, so a busy port asks nothing
-        server = Server(("127.0.0.1", PORT), Interface)
+        server = Server(("0.0.0.0" if PUBLIC else "127.0.0.1", PORT), Interface)
     except OSError:
         sys.exit(f"port {PORT} is busy: is the interface already running? Stop it first.")
     if "--neo4j" in options:

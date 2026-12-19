@@ -10,6 +10,8 @@ Experiments sometimes leave gaps in a protein's 3D structure. This project hides
 
 ![The Explorer tab](docs/images/explorer.png)
 
+**Try it online:** <https://huggingface.co/spaces/yAissin/kintsugi> (precomputed answers for the 7 validation proteins) · **Weights:** <https://huggingface.co/yAissin/kintsugi>
+
 ## Contents
 
 - [What it does](#what-it-does)
