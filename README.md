@@ -10,12 +10,15 @@ Experiments sometimes leave gaps in a protein's 3D structure. This project hides
 
 ![The Explorer tab](docs/images/explorer.png)
 
-**Try it online:** <https://huggingface.co/spaces/yAissin/kintsugi> (precomputed answers for the 7 validation proteins) · **Weights:** <https://huggingface.co/yAissin/kintsugi>
+[![Live demo](https://img.shields.io/badge/demo-Hugging%20Face%20Space-yellow)](https://huggingface.co/spaces/yAissin/kintsugi) [![Model](https://img.shields.io/badge/weights-Hugging%20Face-blue)](https://huggingface.co/yAissin/kintsugi)
+
+**Try it online, no install:** <https://huggingface.co/spaces/yAissin/kintsugi> · **Weights:** <https://huggingface.co/yAissin/kintsugi>
 
 ## Contents
 
 - [What it does](#what-it-does)
 - [The interface](#the-interface)
+- [Try it online](#try-it-online)
 - [Run it](#run-it)
 - [Use the model](#use-the-model)
 - [The graph database](#the-graph-database)
@@ -57,6 +60,17 @@ A local web page with six tabs: Overview, Explorer, Data, Results, Database and 
 
 ![The Training tab](docs/images/training.png)
 
+## Try it online
+
+| | Link |
+|---|---|
+| **Demo** (the Explorer page) | <https://huggingface.co/spaces/yAissin/kintsugi> |
+| **Model weights** (3 checkpoints and a model card) | <https://huggingface.co/yAissin/kintsugi> |
+
+Pick one of the 7 validation proteins, drag the hidden region (4 to 12 residues), choose one of the three trained models, and compare the model with the two simple methods.
+
+The online demo is a static page: it shows **answers precomputed by the real model**, because a free Hugging Face account cannot run a Python server. It covers validation proteins only and has no database tab. For anything else (new regions, retraining, Neo4j), run the full interface below. The page is rebuilt with `python src/build_static_demo.py`.
+
 ## Run it
 
 **Requirements:** Python 3.11 or newer (developed with 3.13). Neo4j Desktop is only needed for the database part.
@@ -85,7 +99,7 @@ The interface listens on this computer only and never changes the runs or the da
 
 ## Use the model
 
-**In the interface:** open the **Explorer** tab, choose a protein, a start position, a length (4, 8 or 12) and one of the three trained models. Drag along the sequence track to move the hidden region. Test proteins are refused on purpose.
+**Online or in the interface:** open the **Explorer** (the [online demo](#try-it-online) has only this page), choose a protein, a start position, a length (4, 8 or 12) and one of the three trained models. Drag along the sequence track to move the hidden region. Test proteins are refused on purpose.
 
 **Retrain it:**
 
