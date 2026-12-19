@@ -1,7 +1,7 @@
 """Precompute the Explorer's answers so the interface can run as a static web page.
 
   python src/build_static_demo.py pack 0       model seed 0: every validation protein,
-                                               start position and length 4, 8, 12
+                                               start position and length 4 to 12
   python src/build_static_demo.py pages        the other pages' data and the web files
 
 Output goes to ../hf-kintsugi-static (next to the project). Only validation
@@ -23,7 +23,7 @@ from serve_app import RUNS, api, read_metrics, run_data, run_ids  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT.parent / "hf-kintsugi-static"
-LENGTHS = (4, 8, 12)
+LENGTHS = tuple(range(4, 13))          # every length the interface offers
 SHARED = ("entry", "split", "seq_ids", "sequence", "structure", "truth")
 
 
@@ -36,6 +36,9 @@ def pack(seed):
     for entry in validation():
         count = len(project_data.protein(entry)["seq_ids"])
         for length in LENGTHS:
+            path = OUT / "data" / "predict" / f"{entry}_{length}_{seed}.json"
+            if path.exists():
+                continue
             regions = {}
             for start in range(1, count - length):
                 r = explorer_model.predict(entry, start, length, seed)
